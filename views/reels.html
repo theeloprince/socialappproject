@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>Reels</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #000;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .navbar {
+      width: 100%;
+      background: rgba(0,0,0,0.8);
+      padding: 15px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: fixed;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(10px);
+    }
+
+    .navbar h1 { color: #ee5a24; font-size: 24px; }
+
+    .nav-links a {
+      margin-left: 20px;
+      text-decoration: none;
+      color: #fff;
+      font-weight: 500;
+      transition: color 0.3s;
+      position: relative;
+    }
+
+    .nav-links a:hover { color: #ee5a24; }
+    .nav-links a.active { color: #ee5a24; font-weight: 700; }
+
+    .badge {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: #e74c3c;
+      color: white;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+
+    .reels-container {
+      height: 100vh;
+      overflow-y: scroll;
+      scroll-snap-type: y mandatory;
+      scrollbar-width: none;
+    }
+
+    .reels-container::-webkit-scrollbar { display: none; }
+
+    .reel {
+      height: 100vh;
+      scroll-snap-align: start;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #111;
+    }
+
+    .reel video {
+      height: 100%;
+      width: 100%;
+      object-fit: cover;
+      cursor: pointer;
+    }
+
+    /* ─── Play Overlay ─── */
+    .play-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+
+    .play-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .play-icon { font-size: 70px; text-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+
+    /* ─── Reel Info ─── */
+    .reel-info {
+      position: absolute;
+      bottom: 80px;
+      right: 20px;
+      left: 80px;
+      color: white;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+    }
+
+    .reel-author {
+      font-weight: 700;
+      font-size: 16px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .reel-author-avatar {
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      background: #ee5a24;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .reel-author-avatar-img {
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .reel-content {
+      font-size: 14px;
+      color: rgba(255,255,255,0.9);
+      line-height: 1.5;
+    }
+
+    /* ─── Reel Actions ─── */
+    .reel-actions {
+      position: absolute;
+      bottom: 80px;
+      left: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .reel-action-btn {
+      background: none;
+      border: none;
+      color: white;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+      transition: transform 0.2s;
+    }
+
+    .reel-action-btn:hover { transform: scale(1.2); }
+    .reel-action-btn span:first-child { font-size: 28px; }
+
+    /* ─── Comments Panel ─── */
+    .comments-panel {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 0;
+      background: rgba(20,20,20,0.97);
+      border-radius: 20px 20px 0 0;
+      overflow: hidden;
+      transition: height 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      z-index: 50;
+    }
+
+    .comments-panel.open { height: 50%; }
+
+    .comments-panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 20px;
+      color: white;
+      font-weight: 700;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .close-comments {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .comments-panel-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 15px 20px;
+    }
+
+    .comment-item {
+      color: white;
+      font-size: 14px;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    .comment-item strong { color: #ee5a24; }
+
+    .no-comments {
+      color: #888;
+      text-align: center;
+      padding: 20px;
+      font-size: 14px;
+    }
+
+    .comments-panel-input {
+      display: flex;
+      gap: 10px;
+      padding: 15px 20px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .comments-panel-input input {
+      flex: 1;
+      background: rgba(255,255,255,0.1);
+      border: none;
+      border-radius: 20px;
+      padding: 10px 15px;
+      color: white;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .comments-panel-input input::placeholder { color: #aaa; }
+
+    .comments-panel-input button {
+      background: #ee5a24;
+      color: white;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    /* ─── Share Modal ─── */
+    .share-modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .share-modal {
+      background: white;
+      border-radius: 20px;
+      width: 320px;
+      max-height: 70vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .share-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 20px;
+      border-bottom: 1px solid #eee;
+      font-weight: 700;
+      color: #333;
+    }
+
+    .share-modal-header button {
+      background: none;
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+      color: #888;
+    }
+
+    .share-modal-list { overflow-y: auto; padding: 10px; }
+
+    .share-friend-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .share-friend-item:hover { background: #f8f8f8; }
+
+    .share-friend-avatar,
+    .share-friend-avatar-img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .share-friend-avatar {
+      background: #ee5a24;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+
+    .share-friend-avatar-img { object-fit: cover; }
+    .share-friend-item span { font-weight: 600; color: #333; font-size: 14px; }
+
+    /* ─── No Reels ─── */
+    .no-reels {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      text-align: center;
+      gap: 15px;
+    }
+
+    .no-reels h2 { font-size: 24px; }
+    .no-reels p { color: #aaa; font-size: 16px; }
+    .no-reels a { color: #ee5a24; text-decoration: none; font-weight: 600; }
+
+    .loading-reel {
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="navbar"></div>
+
+  <div class="reels-container" id="reelsContainer">
+    <div class="loading-reel">טוען סרטונים...</div>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="/js/navbar.js"></script>
+  <script>
+    loadNavbar('reels');
+
+    let shareTargetPostId = '';
+
+    function loadReels() {
+      $.ajax({
+        url: '/posts/feed',
+        method: 'GET',
+        success: function(data) {
+          $('#reelsContainer').empty();
+
+          const allPosts = [
+            ...data.friendPosts,
+            ...data.suggestedPosts
+          ].filter(post => post.mediaType === 'video');
+
+          if (allPosts.length === 0) {
+            $('#reelsContainer').html(`
+              <div class="no-reels">
+                <h2>🎬 אין סרטונים עדיין</h2>
+                <p>פרסם סרטון ב<a href="/feed">Feed</a> כדי שיופיע כאן</p>
+              </div>
+            `);
+            return;
+          }
+
+          allPosts.forEach((post, index) => {
+            const initial = post.author.username.charAt(0).toUpperCase();
+            const likesCount = post.likes ? post.likes.length : 0;
+            const commentsCount = post.comments ? post.comments.length : 0;
+            const avatarHtml = post.author.profilePic
+              ? `<img src="${post.author.profilePic}" class="reel-author-avatar-img" />`
+              : `<div class="reel-author-avatar">${initial}</div>`;
+
+            $('#reelsContainer').append(`
+              <div class="reel" id="reel-${post._id}">
+                <video
+                  src="${post.mediaUrl}"
+                  loop
+                  playsinline
+                  ${index === 0 ? 'autoplay muted' : ''}
+                  onclick="toggleVideoPlay(this)"
+                ></video>
+                <div class="play-overlay" onclick="toggleVideoPlay(this.previousElementSibling)">
+                  <span class="play-icon">▶️</span>
+                </div>
+                <div class="reel-info">
+                  <div class="reel-author">
+                    ${avatarHtml}
+                    ${post.author.username}
+                  </div>
+                  <div class="reel-content">${post.content}</div>
+                </div>
+                <div class="reel-actions">
+                  <button class="reel-action-btn" onclick="likeReel('${post._id}', this)">
+                    <span>❤️</span>
+                    <span class="like-count">${likesCount}</span>
+                  </button>
+                  <button class="reel-action-btn" onclick="toggleReelComments('${post._id}')">
+                    <span>💬</span>
+                    <span class="comment-count-${post._id}">${commentsCount}</span>
+                  </button>
+                  <button class="reel-action-btn" onclick="shareReel('${post._id}')">
+                    <span>↗️</span>
+                    <span>שתף</span>
+                  </button>
+                </div>
+
+                <!-- Comments Panel -->
+                <div class="comments-panel" id="comments-panel-${post._id}">
+                  <div class="comments-panel-header">
+                    <span>תגובות</span>
+                    <button class="close-comments" onclick="toggleReelComments('${post._id}')">✕</button>
+                  </div>
+                  <div class="comments-panel-list" id="comments-list-${post._id}">
+                    ${post.comments && post.comments.length > 0
+                      ? post.comments.map(c => `
+                        <div class="comment-item">
+                          <strong>${c.author ? c.author.username || 'משתמש' : 'משתמש'}:</strong> ${c.content}
+                        </div>
+                      `).join('')
+                      : '<div class="no-comments">אין תגובות עדיין — היה הראשון!</div>'
+                    }
+                  </div>
+                  <div class="comments-panel-input">
+                    <input type="text" id="reel-comment-input-${post._id}"
+                      placeholder="כתוב תגובה..."
+                      onkeydown="if(event.key==='Enter') addReelComment('${post._id}')" />
+                    <button onclick="addReelComment('${post._id}')">שלח</button>
+                  </div>
+                </div>
+              </div>
+            `);
+          });
+
+          setupScrollObserver();
+        },
+        error: function() {
+          $('#reelsContainer').html(`
+            <div class="no-reels">
+              <h2>שגיאה בטעינת הסרטונים</h2>
+              <p>נסה לרענן את הדף</p>
+            </div>
+          `);
+        }
+      });
+    }
+
+    // ─── Auto play/pause ──────────────────────────────────────
+    function setupScrollObserver() {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          const video = entry.target.querySelector('video');
+          const overlay = entry.target.querySelector('.play-overlay');
+          if (!video) return;
+          if (entry.isIntersecting) {
+            video.play();
+            if (overlay) overlay.classList.remove('show');
+          } else {
+            video.pause();
+          }
+        });
+      }, { threshold: 0.7 });
+
+      document.querySelectorAll('.reel').forEach(reel => {
+        observer.observe(reel);
+      });
+    }
+
+    // ─── Toggle Play ──────────────────────────────────────────
+    function toggleVideoPlay(video) {
+      const overlay = video.nextElementSibling;
+      if (video.paused) {
+        video.play();
+        overlay.classList.remove('show');
+      } else {
+        video.pause();
+        overlay.classList.add('show');
+      }
+    }
+
+    // ─── Like Reel ────────────────────────────────────────────
+    function likeReel(postId, btn) {
+      $.ajax({
+        url: `/posts/${postId}/like`,
+        method: 'POST',
+        success: function(data) {
+          $(btn).find('.like-count').text(data.likes);
+          $(btn).find('span:first').text(
+            $(btn).find('span:first').text() === '❤️' ? '🧡' : '❤️'
+          );
+        }
+      });
+    }
+
+    // ─── Toggle Comments ──────────────────────────────────────
+    function toggleReelComments(postId) {
+      const panel = $(`#comments-panel-${postId}`);
+      const video = document.querySelector(`#reel-${postId} video`);
+      panel.toggleClass('open');
+      if (panel.hasClass('open')) {
+        if (video) video.pause();
+      } else {
+        if (video) video.play();
+      }
+    }
+
+    // ─── Add Comment ──────────────────────────────────────────
+    function addReelComment(postId) {
+      const input = $(`#reel-comment-input-${postId}`);
+      const content = input.val().trim();
+      if (!content) return;
+
+      $.ajax({
+        url: `/posts/${postId}/comment`,
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({ content }),
+        success: function() {
+          $(`#comments-list-${postId}`).append(`
+            <div class="comment-item"><strong>אתה:</strong> ${content}</div>
+          `);
+          $(`.comment-count-${postId}`).text(
+            parseInt($(`.comment-count-${postId}`).text()) + 1
+          );
+          input.val('');
+          $(`#comments-list-${postId}`).scrollTop($(`#comments-list-${postId}`)[0].scrollHeight);
+        },
+        error: function(err) {
+          alert(err.responseJSON.message);
+        }
+      });
+    }
+
+    // ─── Share Reel ───────────────────────────────────────────
+    let shareTargetPostIdGlobal = '';
+
+    function shareReel(postId) {
+      shareTargetPostIdGlobal = postId;
+      $.ajax({
+        url: '/users/profile',
+        method: 'GET',
+        success: function(user) {
+          if (!user.friends || user.friends.length === 0) {
+            alert('עדיין אין לך חברים לשתף איתם — מצא חברים ב-Discover! 🔥');
+            return;
+          }
+          openShareModal(user.friends);
+        }
+      });
+    }
+
+    function openShareModal(friends) {
+      let friendsHtml = '';
+      friends.forEach(friend => {
+        const avatarHtml = friend.profilePic
+          ? `<img src="${friend.profilePic}" class="share-friend-avatar-img" />`
+          : `<div class="share-friend-avatar">${friend.username.charAt(0).toUpperCase()}</div>`;
+        friendsHtml += `
+          <div class="share-friend-item" onclick="sendReelShare('${friend._id}', '${friend.username}')">
+            ${avatarHtml}
+            <span>${friend.username}</span>
+          </div>
+        `;
+      });
+
+      $('body').append(`
+        <div class="share-modal-overlay" id="shareModalOverlay" onclick="closeShareModal(event)">
+          <div class="share-modal">
+            <div class="share-modal-header">
+              <span>שתף עם חבר</span>
+              <button onclick="closeShareModal()">✕</button>
+            </div>
+            <div class="share-modal-list">${friendsHtml}</div>
+          </div>
+        </div>
+      `);
+    }
+
+    function closeShareModal(e) {
+      if (e && e.target && e.target.id !== 'shareModalOverlay') return;
+      $('#shareModalOverlay').remove();
+    }
+
+    function sendReelShare(friendId, friendName) {
+      const url = `${window.location.origin}/reels?post=${shareTargetPostIdGlobal}`;
+      $.ajax({
+        url: '/messages',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({
+          receiverId: friendId,
+          content: `שיתף/ה איתך סרטון 🎬 ${url}`
+        }),
+        success: function() {
+          closeShareModal();
+          alert(`נשלח ל-${friendName}! 🎉`);
+        },
+        error: function(err) {
+          alert(err.responseJSON.message);
+        }
+      });
+    }
+
+    loadReels();
+  </script>
+
+</body>
+</html>

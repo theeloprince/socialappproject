@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>הרשמה</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <div class="auth-container">
+    <h1>הרשמה</h1>
+
+    <form id="signupForm">
+      <input type="text" id="username" placeholder="שם משתמש" required />
+      <input type="email" id="email" placeholder="אימייל" required />
+      <input type="password" id="password" placeholder="סיסמה" required />
+      <button type="submit">הרשם</button>
+    </form>
+
+    <p>כבר יש לך חשבון? <a href="/Signin">התחבר</a></p>
+    <div id="message"></div>
+  </div>
+
+  <!-- jQuery -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+  <script>
+    $('#signupForm').on('submit', function(e) {
+      e.preventDefault();
+
+      const data = {
+        username: $('#username').val(),
+        email: $('#email').val(),
+        password: $('#password').val()
+      };
+
+      $.ajax({
+        url: '/users/register',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify(data),
+        success: function(res) {
+          $('#message').text(res.message).css('color', 'green');
+          setTimeout(() => {
+            window.location.href = '/views/auth/Signin.html';
+          }, 1000);
+        },
+        error: function(err) {
+          $('#message').text(err.responseJSON.message).css('color', 'red');
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>

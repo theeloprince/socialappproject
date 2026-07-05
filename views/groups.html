@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="he"  >
+<head>
+  <meta charset="UTF-8">
+  <title>Groups</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+    }
+
+    .main {
+      max-width: 700px;
+      margin: 30px auto;
+      padding: 0 15px;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .page-header h2 {
+      color: #333;
+      font-size: 24px;
+    }
+
+    .btn-create {
+      background: #ee5a24;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .btn-create:hover { background: #d44a14; }
+
+    .group-card {
+      background: white;
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      margin-bottom: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .group-info h3 {
+      color: #333;
+      font-size: 17px;
+      margin-bottom: 5px;
+    }
+
+    .group-info p {
+      color: #888;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .group-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .group-tag {
+      background: #ffe0d6;
+      color: #ee5a24;
+      padding: 3px 10px;
+      border-radius: 15px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .group-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #aaa;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
+    .btn-join {
+      background: #ee5a24;
+      color: white;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s;
+    }
+
+    .btn-join:hover { background: #d44a14; }
+
+    .btn-joined {
+      background: #eee;
+      color: #888;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      cursor: default;
+      white-space: nowrap;
+    }
+
+    .loading, .no-groups {
+      text-align: center;
+      color: #aaa;
+      padding: 40px;
+    }
+
+    /* ─── Modal ─── */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: white;
+      border-radius: 20px;
+      padding: 25px;
+      width: 360px;
+    }
+
+    .modal h3 {
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      color: #555;
+      font-size: 13px;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #ee5a24;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 15px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .btn-save {
+      background: #ee5a24;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .btn-cancel {
+      background: #eee;
+      color: #555;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="navbar"></div>
+
+  <div class="main" dir="rtl">
+    <div class="page-header">
+      <h2>🏘️ קבוצות</h2>
+      <button class="btn-create" onclick="openCreateModal()">+ צור קבוצה</button>
+    </div>
+
+    <div id="groupsList">
+      <div class="loading">טוען קבוצות...</div>
+    </div>
+  </div>
+
+  <!-- Create Group Modal -->
+  <div class="modal-overlay" id="createModal">
+    <div class="modal">
+      <h3>קבוצה חדשה</h3>
+      <div class="form-group">
+        <label>שם הקבוצה</label>
+        <input type="text" id="groupName" placeholder="לדוגמה: חובבי ריצה" />
+      </div>
+      <div class="form-group">
+        <label>תיאור</label>
+        <textarea id="groupDesc" rows="3" placeholder="על מה הקבוצה?"></textarea>
+      </div>
+      <div class="form-group">
+        <label>תחומי עניין (מופרדים בפסיק)</label>
+        <input type="text" id="groupInterests" placeholder="ספורט, ריצה" />
+      </div>
+      <div class="checkbox-row">
+        <input type="checkbox" id="groupPrivate" />
+        <label for="groupPrivate" style="margin:0">קבוצה פרטית (דורש אישור הצטרפות)</label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-save" onclick="createGroup()">צור קבוצה</button>
+        <button class="btn-cancel" onclick="closeCreateModal()">ביטול</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="/js/navbar.js"></script>
+  <script>
+    loadNavbar('groups');
+
+    let currentUserId = '';
+
+    $.ajax({
+      url: '/users/profile',
+      method: 'GET',
+      success: function(user) {
+        currentUserId = user._id;
+        loadGroups();
+      },
+      error: function() { window.location.href = '/signin'; }
+    });
+
+    function loadGroups() {
+      $.ajax({
+        url: '/api/groups',
+        method: 'GET',
+        success: function(groups) {
+          $('#groupsList').empty();
+
+          if (groups.length === 0) {
+            $('#groupsList').html('<div class="no-groups">אין עדיין קבוצות — תהיה הראשון ליצור אחת! 🎉</div>');
+            return;
+          }
+
+          groups.forEach(group => {
+            const isMember = group.members && group.members.includes(currentUserId);
+            const tagsHtml = group.interests
+              ? group.interests.map(i => `<span class="group-tag">${i}</span>`).join('')
+              : '';
+
+            $('#groupsList').append(`
+              <div class="group-card">
+                <div class="group-info">
+                  <h3>${group.name}</h3>
+                  <p>${group.description || 'אין תיאור'}</p>
+                  <div class="group-tags">${tagsHtml}</div>
+                  <div class="group-meta">
+                    👤 ${group.admin ? group.admin.username : ''} •
+                    👥 ${group.members ? group.members.length : 0} חברים
+                  </div>
+                </div>
+                ${isMember
+                  ? `<button class="btn-joined">✓ חבר</button>`
+                  : `<button class="btn-join" onclick="joinGroup('${group._id}', this)">הצטרף</button>`
+                }
+              </div>
+            `);
+          });
+        },
+        error: function() {
+          $('#groupsList').html('<div class="no-groups">שגיאה בטעינת קבוצות</div>');
+        }
+      });
+    }
+
+    function joinGroup(groupId, btn) {
+      $.ajax({
+        url: `/api/groups/${groupId}/join`,
+        method: 'POST',
+        success: function(data) {
+          alert(data.message);
+          loadGroups();
+        },
+        error: function(err) {
+          alert(err.responseJSON.message);
+        }
+      });
+    }
+
+    function openCreateModal() {
+      $('#createModal').addClass('open');
+    }
+
+    function closeCreateModal() {
+      $('#createModal').removeClass('open');
+      $('#groupName').val('');
+      $('#groupDesc').val('');
+      $('#groupInterests').val('');
+      $('#groupPrivate').prop('checked', false);
+    }
+
+    function createGroup() {
+      const name = $('#groupName').val().trim();
+      const description = $('#groupDesc').val().trim();
+      const interestsRaw = $('#groupInterests').val();
+      const interests = interestsRaw
+        ? interestsRaw.split(',').map(i => i.trim()).filter(i => i)
+        : [];
+      const isPrivate = $('#groupPrivate').is(':checked');
+
+      if (!name) {
+        alert('נא להזין שם לקבוצה');
+        return;
+      }
+
+      $.ajax({
+        url: '/api/groups',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({ name, description, interests, isPrivate }),
+        success: function() {
+          closeCreateModal();
+          loadGroups();
+        },
+        error: function(err) {
+          alert(err.responseJSON.message);
+        }
+      });
+    }
+  </script>
+
+</body>
+</html>

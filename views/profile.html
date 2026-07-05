@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>Profile</title>
+  <style>
+    .bottom-nav {
+  display: none;
+}
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+    }
+
+    /* ─── Navbar ─── */
+    .navbar {
+      width: 100%;
+      background: white;
+      padding: 15px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+#postsPerMonthChart,
+#likesPerPostChart {
+  margin-top: 10px;
+  overflow-x: auto;
+}
+    .navbar h1 { color: #ee5a24; font-size: 24px; }
+
+    .nav-links a {
+      margin-left: 20px;
+      text-decoration: none;
+      color: #555;
+      font-weight: 500;
+      transition: color 0.3s;
+    }
+
+    .nav-links a:hover { color: #ee5a24; }
+    .nav-links a.active { color: #ee5a24; font-weight: 700; }
+
+    /* ─── Main ─── */
+    .main {
+      max-width: 700px;
+      margin: 30px auto;
+      padding: 0 15px;
+    }
+
+    /* ─── Profile Header ─── */
+    .profile-header {
+      background: white;
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      margin-bottom: 25px;
+      text-align: center;
+    }
+
+    .profile-avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ee5a24, #ff8c00);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      font-weight: 700;
+      margin: 0 auto 15px;
+    }
+
+    .profile-header h2 {
+      font-size: 26px;
+      color: #333;
+      margin-bottom: 5px;
+    }
+
+    .profile-header .bio {
+      color: #888;
+      font-size: 15px;
+      margin-bottom: 15px;
+    }
+
+    .profile-stats {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      margin-bottom: 20px;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 22px;
+      font-weight: 700;
+      color: #ee5a24;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: #888;
+    }
+
+    .interests {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .interest-tag {
+      background: #ffe0d6;
+      color: #ee5a24;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .btn-edit {
+      background: #ee5a24;
+      color: white;
+      border: none;
+      padding: 10px 25px;
+      border-radius: 10px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .btn-edit:hover { background: #d44a14; }
+
+    /* ─── Edit Form ─── */
+    .edit-form {
+      background: white;
+      border-radius: 20px;
+      padding: 25px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      margin-bottom: 25px;
+      display: none;
+    }
+
+    .edit-form h3 {
+      color: #333;
+      margin-bottom: 20px;
+      font-size: 18px;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      color: #555;
+      font-size: 14px;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      transition: border 0.3s;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #ee5a24;
+    }
+
+    .btn-save {
+      background: #ee5a24;
+      color: white;
+      border: none;
+      padding: 10px 25px;
+      border-radius: 10px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: background 0.3s;
+      margin-left: 10px;
+    }
+
+    .btn-cancel {
+      background: #eee;
+      color: #555;
+      border: none;
+      padding: 10px 25px;
+      border-radius: 10px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    /* ─── Friends ─── */
+    .friends-section {
+      background: white;
+      border-radius: 20px;
+      padding: 25px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      margin-bottom: 25px;
+    }
+
+    .friends-section h3 {
+      color: #333;
+      margin-bottom: 20px;
+      font-size: 18px;
+    }
+
+    .friends-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .friend-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #f8f8f8;
+      border-radius: 12px;
+      padding: 10px 15px;
+    }
+
+    .friend-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #ee5a24;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .friend-name {
+      font-weight: 600;
+      color: #333;
+      font-size: 14px;
+    }
+
+    /* ─── Posts ─── */
+    .posts-section h3 {
+      color: #333;
+      margin-bottom: 20px;
+      font-size: 18px;
+    }
+
+    .post-card {
+      background: white;
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      margin-bottom: 20px;
+    }
+
+    .post-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .post-time {
+      color: #aaa;
+      font-size: 12px;
+    }
+
+    .post-content {
+      color: #444;
+      font-size: 15px;
+      line-height: 1.6;
+      margin-bottom: 15px;
+    }
+
+    .post-media {
+      width: 100%;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      max-height: 300px;
+      object-fit: cover;
+    }
+
+    .post-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-delete {
+      background: #ffe0e0;
+      color: #e74c3c;
+      border: none;
+      padding: 6px 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: background 0.2s;
+    }
+
+    .btn-delete:hover { background: #ffc0c0; }
+
+    .btn-edit-post {
+      background: #fff0e0;
+      color: #ee5a24;
+      border: none;
+      padding: 6px 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: background 0.2s;
+    }
+
+    .btn-edit-post:hover { background: #ffe0c0; }
+
+    .no-posts {
+      text-align: center;
+      color: #aaa;
+      padding: 30px;
+    }
+
+    /* ─── Logout ─── */
+    .btn-logout {
+      background: #eee;
+      color: #555;
+      border: none;
+      padding: 10px 25px;
+      border-radius: 10px;
+      font-size: 15px;
+      cursor: pointer;
+      margin-right: 10px;
+      transition: background 0.2s;
+    }
+
+    .btn-logout:hover { background: #ddd; }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <div id="navbar"></div>
+
+  <div class="main">
+
+    <!-- Profile Header -->
+    <div class="profile-header">
+      <div class="profile-avatar" id="profileAvatar">?</div>
+      <h2 id="profileUsername">טוען...</h2>
+      <div class="bio" id="profileBio"></div>
+      <div class="profile-stats">
+        <div class="stat">
+          <div class="stat-number" id="friendsCount">0</div>
+          <div class="stat-label">חברים</div>
+        </div>
+        <div class="stat">
+          <div class="stat-number" id="postsCount">0</div>
+          <div class="stat-label">פוסטים</div>
+        </div>
+      </div>
+      <div class="interests" id="profileInterests"></div>
+      <button class="btn-logout" onclick="logout()">התנתק</button>
+      <button class="btn-edit" onclick="toggleEditForm()">ערוך פרופיל</button>
+    </div>
+
+    <!-- Edit Form -->
+    <div class="edit-form" id="editForm">
+      <h3>עריכת פרופיל</h3>
+      <div class="form-group">
+        <label>תיאור קצר</label>
+        <textarea id="editBio" rows="3" placeholder="ספר על עצמך..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>גיל</label>
+        <input type="number" id="editAge" placeholder="גיל" />
+      </div>
+      <div class="form-group">
+        <label>תחומי עניין (מופרדים בפסיק)</label>
+        <input type="text" id="editInterests" placeholder="ספורט, מוזיקה, טכנולוגיה..." />
+      </div>
+      <button class="btn-save" onclick="saveProfile()">שמור</button>
+      <button class="btn-cancel" onclick="toggleEditForm()">ביטול</button>
+    </div>
+
+    <!-- Friends -->
+    <div class="friends-section">
+      <h3>👥 החברים שלי</h3>
+      <div class="friends-list" id="friendsList">
+        <div style="color:#aaa">טוען חברים...</div>
+      </div>
+    </div>
+<!-- Stats Charts -->
+<div class="friends-section">
+  <h3>📊 פעילות שלי</h3>
+  <div id="postsPerMonthChart"></div>
+</div>
+
+<div class="friends-section">
+  <h3>❤️ לייקים לפי פוסט</h3>
+  <div id="likesPerPostChart"></div>
+</div>
+
+<!-- My Posts -->
+<div class="posts-section">
+  <h3>📝 הפוסטים שלי</h3>
+  <div id="myPosts">
+    <div class="no-posts">טוען פוסטים...</div>
+  </div>
+</div>
+    <!-- My Posts -->
+    <div class="posts-section">
+      <h3>📝 הפוסטים שלי</h3>
+      <div id="myPosts">
+        <div class="no-posts">טוען פוסטים...</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- jQuery -->
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="/js/navbar.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="/js/navbar.js"></script>
+<script>
+  loadNavbar('profile');
+
+  // ─── טעינת פרופיל ─────────────────────────────────────────
+  function loadProfile() {
+      $.ajax({
+        url: '/users/profile',
+        method: 'GET',
+        success: function(user) {
+          $('#profileAvatar').text(user.username.charAt(0).toUpperCase());
+          $('#profileUsername').text(user.username);
+          $('#profileBio').text(user.bio || 'אין תיאור עדיין');
+          $('#friendsCount').text(user.friends ? user.friends.length : 0);
+
+          // תחומי עניין
+          $('#profileInterests').empty();
+          if (user.interests && user.interests.length > 0) {
+            user.interests.forEach(i => {
+              $('#profileInterests').append(
+                `<span class="interest-tag">${i}</span>`
+              );
+            });
+          }
+
+          // מילוי טופס עריכה
+          $('#editBio').val(user.bio || '');
+          $('#editAge').val(user.age || '');
+          $('#editInterests').val(user.interests ? user.interests.join(', ') : '');
+
+          // חברים
+          $('#friendsList').empty();
+          if (user.friends && user.friends.length > 0) {
+            user.friends.forEach(friend => {
+              $('#friendsList').append(`
+                <div class="friend-card">
+                  <div class="friend-avatar">
+                    ${friend.username.charAt(0).toUpperCase()}
+                  </div>
+                  <div class="friend-name">${friend.username}</div>
+                </div>
+              `);
+            });
+          } else {
+            $('#friendsList').html('<div style="color:#aaa">עדיין אין חברים — גש ל-Discover! 🔥</div>');
+          }
+        },
+        error: function() {
+          window.location.href = '/signin';
+        }
+      });
+    }
+// ─── D3 Charts ───────────────────────────────────────────────
+function loadStats() {
+  $.ajax({
+    url: '/posts/my-stats',
+    method: 'GET',
+    success: function(data) {
+      drawBarChart('#postsPerMonthChart', data.postsPerMonth, 'month', 'count', '#ee5a24');
+      drawBarChart('#likesPerPostChart', data.likesPerPost, 'label', 'likes', '#2D3250');
+    }
+  });
+}
+
+function drawBarChart(containerId, data, xKey, yKey, color) {
+  d3.select(containerId).selectAll('*').remove();
+
+  if (!data || data.length === 0) {
+    d3.select(containerId)
+      .append('div')
+      .style('color', '#aaa')
+      .style('text-align', 'center')
+      .style('padding', '30px')
+      .style('font-size', '14px')
+      .text('אין מספיק נתונים עדיין — פרסם עוד פוסטים כדי לראות סטטיסטיקות');
+    return;
+  }
+
+  const margin = { top: 30, right: 30, bottom: 60, left: 45 };
+  const width = 600 - margin.left - margin.right;
+  const height = 280 - margin.top - margin.bottom;
+
+  const svg = d3.select(containerId)
+    .append('svg')
+    .attr('viewBox', `0 0 ${width + margin.left + margin.right} ${height + margin.top + margin.bottom}`)
+    .style('width', '100%')
+    .style('height', 'auto')
+    .style('max-width', '600px')
+    .style('display', 'block')
+    .style('margin', '0 auto')
+    .append('g')
+    .attr('transform', `translate(${margin.left},${margin.top})`);
+
+  const x = d3.scaleBand()
+    .domain(data.map(d => d[xKey]))
+    .range([0, width])
+    .padding(data.length === 1 ? 0.6 : 0.35);
+
+  const maxVal = d3.max(data, d => d[yKey]) || 1;
+
+  const y = d3.scaleLinear()
+    .domain([0, maxVal])
+    .nice()
+    .range([height, 0]);
+
+  // Gridlines
+  svg.append('g')
+    .attr('class', 'grid')
+    .call(
+      d3.axisLeft(y)
+        .ticks(5)
+        .tickSize(-width)
+        .tickFormat('')
+    )
+    .selectAll('line')
+    .attr('stroke', '#eee');
+
+  svg.selectAll('.grid .domain').remove();
+
+  // X axis
+  svg.append('g')
+    .attr('transform', `translate(0,${height})`)
+    .call(d3.axisBottom(x))
+    .selectAll('text')
+    .attr('transform', 'rotate(-15)')
+    .style('text-anchor', 'end')
+    .style('font-size', '12px')
+    .style('fill', '#666');
+
+  svg.selectAll('.domain, .tick line').attr('stroke', '#ccc');
+
+  // Y axis
+  svg.append('g')
+    .call(d3.axisLeft(y).ticks(Math.min(5, maxVal)).tickFormat(d3.format('d')))
+    .selectAll('text')
+    .style('font-size', '12px')
+    .style('fill', '#666');
+
+  // Bars
+  svg.selectAll('.bar')
+    .data(data)
+    .enter()
+    .append('rect')
+    .attr('class', 'bar')
+    .attr('x', d => x(d[xKey]))
+    .attr('y', height)
+    .attr('width', x.bandwidth())
+    .attr('height', 0)
+    .attr('fill', color)
+    .attr('rx', 6)
+    .transition()
+    .duration(700)
+    .ease(d3.easeCubicOut)
+    .attr('y', d => y(d[yKey]))
+    .attr('height', d => height - y(d[yKey]));
+
+  // Value labels above bars
+  svg.selectAll('.bar-label')
+    .data(data)
+    .enter()
+    .append('text')
+    .attr('class', 'bar-label')
+    .attr('x', d => x(d[xKey]) + x.bandwidth() / 2)
+    .attr('y', height)
+    .attr('text-anchor', 'middle')
+    .style('font-size', '13px')
+    .style('font-weight', '700')
+    .style('fill', '#333')
+    .style('opacity', 0)
+    .text(d => d[yKey])
+    .transition()
+    .delay(400)
+    .duration(400)
+    .attr('y', d => y(d[yKey]) - 10)
+    .style('opacity', 1);
+}
+loadStats();
+    // ─── טעינת פוסטים ─────────────────────────────────────────
+    function loadMyPosts() {
+      $.ajax({
+        url: '/posts/my-posts',
+        method: 'GET',
+        success: function(posts) {
+          $('#myPosts').empty();
+          $('#postsCount').text(posts.length);
+
+          if (posts.length === 0) {
+            $('#myPosts').html('<div class="no-posts">עדיין לא פרסמת פוסטים</div>');
+            return;
+          }
+
+          posts.forEach(post => {
+            const time = new Date(post.createdAt).toLocaleDateString('he-IL');
+            let mediaHtml = '';
+            if (post.mediaUrl && post.mediaType === 'image') {
+              mediaHtml = `<img class="post-media" src="${post.mediaUrl}" />`;
+            } else if (post.mediaUrl && post.mediaType === 'video') {
+              mediaHtml = `<video class="post-media" src="${post.mediaUrl}" controls></video>`;
+            }
+
+            $('#myPosts').append(`
+              <div class="post-card" id="post-${post._id}">
+                <div class="post-header">
+                  <span class="post-time">${time}</span>
+                </div>
+                <div class="post-content">${post.content}</div>
+                ${mediaHtml}
+                <div class="post-actions">
+                  <button class="btn-delete" onclick="deletePost('${post._id}')">🗑️ מחק</button>
+                </div>
+              </div>
+            `);
+          });
+        }
+      });
+    }
+
+    // ─── עריכת פרופיל ─────────────────────────────────────────
+    function toggleEditForm() {
+      $('#editForm').toggle();
+    }
+
+    function saveProfile() {
+      const bio = $('#editBio').val();
+      const age = $('#editAge').val();
+      const interestsRaw = $('#editInterests').val();
+      const interests = interestsRaw
+        ? interestsRaw.split(',').map(i => i.trim()).filter(i => i)
+        : [];
+
+      $.ajax({
+        url: '/users/profile',
+        method: 'PUT',
+        contentType: 'application/json',
+        data: JSON.stringify({ bio, age, interests }),
+        success: function() {
+          $('#editForm').hide();
+          loadProfile();
+          loadMyPosts();
+        },
+        error: function(err) {
+          alert(err.responseJSON.message);
+        }
+      });
+    }
+
+    // ─── מחיקת פוסט ──────────────────────────────────────────
+    function deletePost(postId) {
+      if (!confirm('האם אתה בטוח שברצונך למחוק פוסט זה?')) return;
+
+      $.ajax({
+        url: `/posts/${postId}`,
+        method: 'DELETE',
+        success: function() {
+          $(`#post-${postId}`).fadeOut(300, function() {
+            $(this).remove();
+          });
+          const count = parseInt($('#postsCount').text()) - 1;
+          $('#postsCount').text(count);
+        },
+        error: function(err) {
+          alert(err.responseJSON.message);
+        }
+      });
+    }
+
+    // ─── התנתקות ──────────────────────────────────────────────
+    function logout() {
+      $.ajax({
+        url: '/users/logout',
+        method: 'POST',
+        success: function() {
+          window.location.href = '/signin';
+        }
+      });
+    }
+
+    // ─── התחלה ───────────────────────────────────────────────
+    loadProfile();
+    loadMyPosts();
+
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>התחברות</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <div class="auth-container">
+    <h1>התחברות</h1>
+
+    <form id="signinForm">
+      <input type="text" id="username" placeholder="שם משתמש" required />
+      <input type="password" id="password" placeholder="סיסמה" required />
+      <button type="submit">התחבר</button>
+    </form>
+
+    <p>אין לך חשבון? <a href="/Signup">הרשם</a></p>
+    <div id="message"></div>
+  </div>
+
+  <!-- jQuery -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+  <script>
+    $('#signinForm').on('submit', function(e) {
+      e.preventDefault();
+
+      const data = {
+        username: $('#username').val(),
+        password: $('#password').val()
+      };
+
+      $.ajax({
+        url: '/users/login',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify(data),
+        success: function(res) {
+          $('#message').text(res.message).css('color', 'green');
+          setTimeout(() => {
+            window.location.href = '/';
+          }, 1000);
+        },
+        error: function(err) {
+          $('#message').text(err.responseJSON.message).css('color', 'red');
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,426 @@
+.badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  background: #e74c3c;
+  color: white;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+.friend-avatar-img {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.nav-links a {
+  position: relative;
+}
+/* ─── Bottom Navigation ──────────────────────────────────────── */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: white;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 10px 0;
+  box-shadow: 0 -2px 15px rgba(0,0,0,0.1);
+  z-index: 1000;
+}
+
+.bottom-nav a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-decoration: none;
+  color: #aaa;
+  font-size: 11px;
+  gap: 4px;
+  transition: color 0.2s;
+  position: relative;
+  padding: 5px 15px;
+}
+
+.bottom-nav a .icon { font-size: 22px; }
+
+.bottom-nav a.active { color: #ee5a24; }
+
+.bottom-nav a.active .icon {
+  transform: scale(1.2);
+  transition: transform 0.2s;
+}
+
+.bottom-nav .badge {
+  position: absolute;
+  top: 0px;
+  right: 8px;
+  background: #e74c3c;
+  color: white;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+.reel-author-avatar-img {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.comments-panel {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 0;
+  background: rgba(20,20,20,0.97);
+  border-radius: 20px 20px 0 0;
+  overflow: hidden;
+  transition: height 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  z-index: 50;
+}
+
+.comments-panel.open {
+  height: 50%;
+}
+
+.comments-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 20px;
+  color: white;
+  font-weight: 700;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.close-comments {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.comments-panel-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 15px 20px;
+}
+
+.comment-item {
+  color: white;
+  font-size: 14px;
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+
+.comment-item strong {
+  color: #ee5a24;
+}
+
+.no-comments {
+  color: #888;
+  text-align: center;
+  padding: 20px;
+  font-size: 14px;
+}
+
+.comments-panel-input {
+  display: flex;
+  gap: 10px;
+  padding: 15px 20px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+.comments-panel-input input {
+  flex: 1;
+  background: rgba(255,255,255,0.1);
+  border: none;
+  border-radius: 20px;
+  padding: 10px 15px;
+  color: white;
+  font-size: 14px;
+  outline: none;
+}
+
+.comments-panel-input input::placeholder {
+  color: #aaa;
+}
+
+.comments-panel-input button {
+  background: #ee5a24;
+  color: white;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 14px;
+}
+.share-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.share-modal {
+  background: white;
+  border-radius: 20px;
+  width: 320px;
+  max-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.share-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 20px;
+  border-bottom: 1px solid #eee;
+  font-weight: 700;
+  color: #333;
+}
+
+.share-modal-header button {
+  background: none;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  color: #888;
+}
+
+.share-modal-list {
+  overflow-y: auto;
+  padding: 10px;
+}
+
+.share-friend-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.share-friend-item:hover { background: #f8f8f8; }
+
+.share-friend-avatar,
+.share-friend-avatar-img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.share-friend-avatar {
+  background: #ee5a24;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+.share-friend-avatar-img { object-fit: cover; }
+
+.share-friend-item span {
+  font-weight: 600;
+  color: #333;
+  font-size: 14px;
+}
+/* ─── הוסף padding לתחתית כל דף כדי שהתוכן לא יחפה ─── */
+body {
+  padding-bottom: 70px;
+}
+/* ─── @font-face ─────────────────────────────────────────────── */
+@font-face {
+  font-family: 'SocialFont';
+  src: url('https://fonts.gstatic.com/s/opensans/v40/memSYaGs126MiZpBA-UvWbX2vVnXBbObj2OVZyOOSr4dVJWUgsjZ0B4gaVI.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+}
+
+/* ─── text-shadow ────────────────────────────────────────────── */
+.navbar h1 {
+  text-shadow: 1px 1px 3px rgba(238, 90, 36, 0.3);
+}
+
+.profile-header h2 {
+  text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+}
+
+/* ─── transition ─────────────────────────────────────────────── */
+.nav-links a {
+  transition: color 0.3s ease;
+}
+
+.btn-post, .btn-edit, .btn-create, .btn-join {
+  transition: background 0.3s ease, transform 0.2s ease;
+}
+
+/* ─── border-radius ──────────────────────────────────────────── */
+.post-card { border-radius: 15px; }
+.profile-avatar { border-radius: 50%; }
+.interest-tag { border-radius: 20px; }
+.btn-post { border-radius: 10px; }
+
+/* ─── multiple-columns ───────────────────────────────────────── */
+.friends-list {
+  column-count: 2;
+  column-gap: 15px;
+}
+
+.friend-card {
+  break-inside: avoid;
+  margin-bottom: 10px;
+}
+
+/* ─── Bottom Nav ─────────────────────────────────────────────── */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: white;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 10px 0;
+  box-shadow: 0 -2px 15px rgba(0,0,0,0.1);
+  z-index: 1000;
+}
+
+.bottom-nav a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-decoration: none;
+  color: #aaa;
+  font-size: 11px;
+  gap: 4px;
+  transition: color 0.2s;
+  position: relative;
+  padding: 5px 10px;
+}
+
+.bottom-nav a .icon { font-size: 22px; }
+.bottom-nav a.active { color: #ee5a24; }
+
+.bottom-nav a.active .icon {
+  transform: scale(1.2);
+  transition: transform 0.2s;
+}
+
+.bottom-nav .badge {
+  position: absolute;
+  top: 0px;
+  right: 8px;
+  background: #e74c3c;
+  color: white;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+body {
+  padding-bottom: 70px;
+}
+/* ─── Force navbar to always be LTR ─────────────────────────── */
+.navbar {
+  direction: ltr;
+}
+
+.navbar h1 {
+  direction: ltr;
+}
+
+.nav-links {
+  direction: ltr;
+}
+/* ─── Navbar ─────────────────────────────────────────────────── */
+.navbar {
+  width: 100%;
+  background: white;
+  padding: 15px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  direction: ltr;
+}
+
+.navbar h1 {
+  color: #ee5a24;
+  font-size: 24px;
+  text-shadow: 1px 1px 3px rgba(238, 90, 36, 0.3);
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  direction: ltr;
+}
+
+.nav-links a {
+  margin-left: 20px;
+  text-decoration: none;
+  color: #555;
+  font-weight: 500;
+  transition: color 0.3s ease;
+  position: relative;
+}
+
+.nav-links a:hover { color: #ee5a24; }
+.nav-links a.active { color: #ee5a24; font-weight: 700; }
+
+.badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  background: #e74c3c;
+  color: white;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}

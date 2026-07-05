@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>Chat</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .members-section-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #ee5a24;
+  text-transform: uppercase;
+  padding: 10px 0 5px;
+  border-bottom: 1px solid #eee;
+  margin-bottom: 8px;
+}
+
+.member-avatar-img {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.btn-add-member {
+  background: #e8f5e9;
+  color: #2e7d32;
+  border: none;
+  padding: 5px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background 0.2s;
+  white-space: nowrap;
+}
+
+.btn-add-member:hover { background: #c8e6c9; }
+
+.btn-remove-member {
+  background: #ffe0e0;
+  color: #e74c3c;
+  border: none;
+  padding: 5px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background 0.2s;
+  white-space: nowrap;
+}
+
+.btn-remove-member:hover { background: #ffc0c0; }
+    /* ─── Group Admin Menu ─── */
+.group-admin-menu {
+  position: relative;
+}
+
+.btn-three-dots {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: #555;
+  padding: 5px 10px;
+  border-radius: 8px;
+  transition: background 0.2s;
+  line-height: 1;
+}
+
+.btn-three-dots:hover { background: #f0f0f0; }
+
+.group-dropdown {
+  position: absolute;
+  top: 40px;
+  left: 0;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+  min-width: 180px;
+  z-index: 200;
+  overflow: hidden;
+}
+
+.dropdown-item {
+  padding: 12px 16px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #333;
+  transition: background 0.2s;
+}
+
+.dropdown-item:hover { background: #f8f8f8; }
+.dropdown-item.danger { color: #e74c3c; }
+.dropdown-item.danger:hover { background: #ffe0e0; }
+
+/* ─── Leave Button ─── */
+.btn-leave-group {
+  background: #ffe0e0;
+  color: #e74c3c;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s;
+  font-weight: 600;
+}
+
+.btn-leave-group:hover { background: #ffc0c0; }
+
+/* ─── Modals ─── */
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-box {
+  background: white;
+  border-radius: 20px;
+  padding: 25px;
+  width: 340px;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.modal-box h3 {
+  color: #333;
+  margin-bottom: 20px;
+  font-size: 16px;
+}
+
+.modal-form-group {
+  margin-bottom: 15px;
+}
+
+.modal-form-group label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #666;
+  margin-bottom: 5px;
+}
+
+.modal-form-group input,
+.modal-form-group textarea {
+  width: 100%;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 14px;
+  font-family: inherit;
+}
+
+.modal-form-group input:focus,
+.modal-form-group textarea:focus {
+  outline: none;
+  border-color: #ee5a24;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.btn-modal-save {
+  background: #ee5a24;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 10px;
+  cursor: pointer;
+  flex: 1;
+  font-size: 14px;
+}
+
+.btn-modal-cancel {
+  background: #eee;
+  color: #555;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 10px;
+  cursor: pointer;
+  flex: 1;
+  font-size: 14px;
+}
+
+.member-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px;
+  border-radius: 10px;
+  margin-bottom: 8px;
+  background: #f8f8f8;
+}
+
+.member-item-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.member-avatar {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  background: #ee5a24;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.member-name { font-weight: 600; color: #333; font-size: 14px; }
+.member-role { font-size: 11px; color: #aaa; }
+
+.btn-remove-member {
+  background: #ffe0e0;
+  color: #e74c3c;
+  border: none;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f2f5;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .navbar {
+      width: 100%;
+      background: white;
+      padding: 15px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      z-index: 100;
+    }
+
+    .navbar h1 { color: #ee5a24; font-size: 24px; }
+
+    .nav-links a {
+      margin-left: 20px;
+      text-decoration: none;
+      color: #555;
+      font-weight: 500;
+      transition: color 0.3s;
+      position: relative;
+    }
+
+    .nav-links a:hover { color: #ee5a24; }
+    .nav-links a.active { color: #ee5a24; font-weight: 700; }
+
+    .badge {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: #e74c3c;
+      color: white;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+
+    .chat-layout {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      width: 300px;
+      background: white;
+      border-left: 1px solid #eee;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-tabs {
+      display: flex;
+      border-bottom: 1px solid #eee;
+    }
+
+    .sidebar-tab {
+      flex: 1;
+      text-align: center;
+      padding: 15px 0;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      color: #888;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .sidebar-tab.active {
+      color: #ee5a24;
+      border-bottom-color: #ee5a24;
+    }
+
+    .online-section {
+      padding: 15px 20px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .online-title {
+      font-size: 12px;
+      color: #aaa;
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .online-users { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .online-user {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 5px 10px;
+      border-radius: 20px;
+      background: #f8f8f8;
+      transition: background 0.2s;
+    }
+
+    .online-user:hover { background: #ffe0d6; }
+
+    .online-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #2ecc71;
+    }
+
+    .online-user-name { font-size: 13px; color: #333; font-weight: 600; }
+
+    .list-panel {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: none;
+    }
+
+    .list-panel.active { display: block; }
+
+    .friend-item, .group-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-bottom: 5px;
+    }
+
+    .friend-item:hover, .group-item:hover { background: #f8f8f8; }
+    .friend-item.active, .group-item.active { background: #ffe0d6; }
+
+    .friend-avatar, .group-avatar {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      background: #ee5a24;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .group-avatar { background: #2D3250; border-radius: 14px; }
+
+    .friend-avatar-img {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .friend-info, .group-info-chat { flex: 1; }
+    .friend-name, .group-name-chat { font-weight: 600; color: #333; font-size: 14px; }
+    .friend-last-msg, .group-last-msg { color: #aaa; font-size: 12px; margin-top: 2px; }
+
+    .empty-list {
+      color: #aaa;
+      padding: 15px;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    .chat-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: #f0f2f5;
+    }
+
+    .chat-header {
+      background: white;
+      padding: 15px 20px;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .chat-header-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #ee5a24;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .chat-header-avatar.group { border-radius: 12px; background: #2D3250; }
+
+    .chat-header-name { font-weight: 700; color: #333; font-size: 16px; }
+    .chat-header-status { font-size: 12px; color: #2ecc71; }
+
+    .messages-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .message {
+      display: flex;
+      flex-direction: column;
+      max-width: 65%;
+    }
+
+    .message.sent { align-self: flex-start; }
+    .message.received { align-self: flex-end; }
+
+    .message-author {
+      font-size: 11px;
+      font-weight: 700;
+      color: #ee5a24;
+      margin-bottom: 3px;
+      padding: 0 5px;
+    }
+
+    .message-bubble {
+      padding: 12px 16px;
+      border-radius: 18px;
+      font-size: 14px;
+      line-height: 1.5;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .message.sent .message-bubble {
+      background: white;
+      color: #333;
+      border-bottom-right-radius: 4px;
+    }
+
+    .message.received .message-bubble {
+      background: #ee5a24;
+      color: white;
+      border-bottom-left-radius: 4px;
+    }
+
+    .message-time {
+      font-size: 11px;
+      color: #aaa;
+      margin-top: 4px;
+      padding: 0 5px;
+    }
+
+    .message.received .message-time { text-align: left; }
+
+    .no-chat {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #aaa;
+      gap: 15px;
+    }
+
+    .no-chat h2 { font-size: 22px; color: #555; }
+    .no-chat p { font-size: 15px; }
+
+    .input-area {
+      background: white;
+      padding: 15px 20px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      border-top: 1px solid #eee;
+    }
+
+    .input-area input {
+      flex: 1;
+      border: 1px solid #ddd;
+      border-radius: 25px;
+      padding: 12px 20px;
+      font-size: 14px;
+      font-family: inherit;
+      transition: border 0.3s;
+      outline: none;
+    }
+
+    .input-area input:focus { border-color: #ee5a24; }
+
+    .btn-send {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      background: #ee5a24;
+      color: white;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, transform 0.2s;
+      flex-shrink: 0;
+    }
+
+    .btn-send:hover { background: #d44a14; transform: scale(1.1); }
+  </style>
+</head>
+<body>
+
+  <div id="navbar"></div>
+
+  <div class="chat-layout">
+
+    <div class="sidebar">
+      <div class="sidebar-tabs">
+        <div class="sidebar-tab active" id="tabFriends" onclick="switchTab('friends')">👤 חברים</div>
+        <div class="sidebar-tab" id="tabGroups" onclick="switchTab('groups')">🏘️ קבוצות</div>
+      </div>
+
+      <div class="online-section" id="onlineSection">
+        <div class="online-title">🟢 מחוברים עכשיו</div>
+        <div class="online-users" id="onlineUsers">
+          <div style="color:#aaa;font-size:13px">אין משתמשים מחוברים</div>
+        </div>
+      </div>
+
+      <div class="list-panel active" id="friendsPanel">
+        <div class="empty-list">טוען חברים...</div>
+      </div>
+
+      <div class="list-panel" id="groupsPanel">
+        <div class="empty-list">טוען קבוצות...</div>
+      </div>
+    </div>
+
+    <div class="chat-area" id="chatArea">
+      <div class="no-chat">
+        <h2>👋 שלום!</h2>
+        <p>בחר חבר או קבוצה מהרשימה כדי להתחיל לשוחח</p>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/navbar.js"></script>
+  <script>
+    loadNavbar('chat');
+
+    const socket = io();
+    let currentUser = '';
+    let currentUserId = '';
+    let currentChatId = '';
+    let currentChatUsername = '';
+    let currentGroupId = '';
+    let chatMode = 'friend'; // 'friend' or 'group'
+let currentGroupData = {};
+
+    // ─── Load profile ──────────────────────────────────────────
+    $.ajax({
+      url: '/users/profile',
+      method: 'GET',
+      success: function(user) {
+        currentUser = user.username;
+        currentUserId = user._id;
+        socket.emit('user_connected', currentUser);
+        loadFriends(user.friends);
+        loadMyGroups();
+      },
+      error: function() { window.location.href = '/signin'; }
+    });
+
+    // ─── Tabs ────────────────────────────────────────────────
+   function switchTab(tab) {
+  $('.sidebar-tab').removeClass('active');
+  $('.list-panel').removeClass('active');
+
+  if (tab === 'friends') {
+    $('#tabFriends').addClass('active');
+    $('#friendsPanel').addClass('active');
+    $('#onlineSection').show();
+  } else {
+    $('#tabGroups').addClass('active');
+    $('#groupsPanel').addClass('active');
+    $('#onlineSection').hide();
+    loadMyGroups(); // ← reload every time tab is clicked
+  }
+}
+
+    // ─── Friends List ──────────────────────────────────────────
+    function loadFriends(friends) {
+      if (!friends || friends.length === 0) {
+        $('#friendsPanel').html('<div class="empty-list">עדיין אין חברים — מצא חברים ב-Discover! 🔥</div>');
+        return;
+      }
+
+      $.ajax({
+        url: '/messages/unread-per-user',
+        method: 'GET',
+        success: function(unreadMap) {
+          renderFriends(friends, unreadMap);
+        },
+        error: function() {
+          renderFriends(friends, {});
+        }
+      });
+    }
+
+    function renderFriends(friends, unreadMap) {
+      $('#friendsPanel').empty();
+
+      const sortedFriends = [...friends].sort((a, b) => {
+        const unreadA = unreadMap[a._id] || 0;
+        const unreadB = unreadMap[b._id] || 0;
+        const numA = unreadA === '9+' ? 10 : unreadA;
+        const numB = unreadB === '9+' ? 10 : unreadB;
+        return numB - numA;
+      });
+
+      sortedFriends.forEach(friend => {
+        const unread = unreadMap[friend._id] || 0;
+        const badgeText = unread > 9 ? '9+' : unread;
+        const badge = unread > 0
+          ? `<span style="background:#e74c3c;color:white;border-radius:50%;min-width:20px;height:20px;font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:700;padding:0 4px;">${badgeText}</span>`
+          : '';
+
+        const avatarHtml = friend.profilePic
+          ? `<img src="${friend.profilePic}" class="friend-avatar-img" />`
+          : `<div class="friend-avatar">${friend.username.charAt(0).toUpperCase()}</div>`;
+
+        $('#friendsPanel').append(`
+          <div class="friend-item" onclick="openFriendChat('${friend._id}', '${friend.username}', this)">
+            ${avatarHtml}
+            <div class="friend-info">
+              <div class="friend-name">${friend.username}</div>
+              <div class="friend-last-msg">לחץ לשיחה</div>
+            </div>
+            ${badge}
+          </div>
+        `);
+      });
+    }
+
+    // ─── Groups List ───────────────────────────────────────────
+   function renderGroups(groups, unreadMap) {
+  $('#groupsPanel').empty();
+
+  const sortedGroups = [...groups].sort((a, b) => {
+    const unreadA = unreadMap[a._id] || 0;
+    const unreadB = unreadMap[b._id] || 0;
+    const numA = unreadA === '9+' ? 10 : unreadA;
+    const numB = unreadB === '9+' ? 10 : unreadB;
+    return numB - numA;
+  });
+
+  sortedGroups.forEach(group => {
+    const unread = unreadMap[group._id] || 0;
+    const badgeText = unread > 9 ? '9+' : unread;
+    const badge = unread > 0
+      ? `<span style="background:#e74c3c;color:white;border-radius:50%;min-width:20px;height:20px;font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:700;padding:0 4px;">${badgeText}</span>`
+      : '';
+
+    const encodedGroup = encodeURIComponent(JSON.stringify(group));
+
+    $('#groupsPanel').append(`
+      <div class="group-item" onclick="openGroupChat('${group._id}', '${group.name}', JSON.parse(decodeURIComponent('${encodedGroup}')), this)">
+        <div class="group-avatar">${group.name.charAt(0).toUpperCase()}</div>
+        <div class="group-info-chat">
+          <div class="group-name-chat">${group.name}</div>
+          <div class="group-last-msg">${group.members.length} חברים</div>
+        </div>
+        ${badge}
+      </div>
+    `);
+  });
+}
+function renderGroups(groups, unreadMap) {
+  $('#groupsPanel').empty();
+
+  const sortedGroups = [...groups].sort((a, b) => {
+    const unreadA = unreadMap[a._id] || 0;
+    const unreadB = unreadMap[b._id] || 0;
+    const numA = unreadA === '9+' ? 10 : unreadA;
+    const numB = unreadB === '9+' ? 10 : unreadB;
+    return numB - numA;
+  });
+
+  sortedGroups.forEach(group => {
+    const unread = unreadMap[group._id] || 0;
+    const badgeText = unread > 9 ? '9+' : unread;
+    const badge = unread > 0
+      ? `<span style="background:#e74c3c;color:white;border-radius:50%;min-width:20px;height:20px;font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:700;padding:0 4px;">${badgeText}</span>`
+      : '';
+
+    $('#groupsPanel').append(`
+      <div class="group-item" onclick="openGroupChat('${group._id}', '${group.name}', this)">
+        <div class="group-avatar">${group.name.charAt(0).toUpperCase()}</div>
+        <div class="group-info-chat">
+          <div class="group-name-chat">${group.name}</div>
+          <div class="group-last-msg">${group.members.length} חברים</div>
+        </div>
+        ${badge}
+      </div>
+    `);
+  });
+}
+
+    // ─── Open Friend Chat ──────────────────────────────────────
+    function openFriendChat(userId, username, el) {
+      chatMode = 'friend';
+      currentChatId = userId;
+      currentChatUsername = username;
+      const initial = username.charAt(0).toUpperCase();
+
+      $('.friend-item, .group-item').removeClass('active');
+      if (el) $(el).addClass('active');
+
+      $('#chatArea').html(`
+        <div class="chat-header">
+          <div class="chat-header-avatar">${initial}</div>
+          <div>
+            <div class="chat-header-name">${username}</div>
+            <div class="chat-header-status">מחובר</div>
+          </div>
+        </div>
+        <div class="messages-area" id="messagesArea"></div>
+        <div class="input-area">
+          <input type="text" id="messageInput" placeholder="כתוב הודעה..." onkeydown="if(event.key==='Enter') sendMessage()" />
+          <button class="btn-send" onclick="sendMessage()">➤</button>
+        </div>
+      `);
+
+      loadHistory(userId);
+    }
+
+    // ─── Open Group Chat ───────────────────────────────────────
+   function openGroupChat(groupId, groupName, groupData, el) {
+  chatMode = 'group';
+  currentGroupId = groupId;
+  const initial = groupName.charAt(0).toUpperCase();
+  const isAdmin = groupData.admin && (groupData.admin._id || groupData.admin).toString() === currentUserId;
+
+  $('.friend-item, .group-item').removeClass('active');
+  if (el) $(el).addClass('active');
+
+  socket.emit('join_group', groupId);
+
+  // Admin sees 3-dots menu, members see leave button
+  const adminMenu = isAdmin ? `
+    <div class="group-admin-menu">
+      <button class="btn-three-dots" onclick="toggleGroupMenu('${groupId}')">⋮</button>
+      <div class="group-dropdown" id="groupMenu-${groupId}" style="display:none">
+<div class="dropdown-item" id="edit-btn-${groupId}" onclick="openEditGroupModalById('${groupId}')">✏️ ערוך קבוצה</div>
+<div class="dropdown-item" onclick="openMembersModal('${groupId}')">👥 נהל חברים</div>
+        <div class="dropdown-item danger" onclick="deleteGroup('${groupId}')">🗑️ מחק קבוצה</div>
+      </div>
+    </div>
+  ` : `
+    <button class="btn-leave-group" onclick="leaveGroupChat('${groupId}')">יציאה מהקבוצה</button>
+  `;
+
+  $('#chatArea').html(`
+    <div class="chat-header">
+      <div class="chat-header-avatar group">${initial}</div>
+      <div style="flex:1">
+        <div class="chat-header-name">${groupName}</div>
+        <div class="chat-header-status">צ'אט קבוצתי • ${groupData.members ? groupData.members.length : 0} חברים</div>
+      </div>
+      ${adminMenu}
+    </div>
+    <div class="messages-area" id="messagesArea"></div>
+    <div class="input-area">
+      <input type="text" id="messageInput" placeholder="כתוב הודעה לקבוצה..." onkeydown="if(event.key==='Enter') sendMessage()" />
+      <button class="btn-send" onclick="sendMessage()">➤</button>
+    </div>
+
+    <!-- Edit Group Modal -->
+    <div class="modal-overlay" id="editGroupModal" style="display:none">
+      <div class="modal-box">
+        <h3>✏️ ערוך קבוצה</h3>
+        <div class="modal-form-group">
+          <label>שם קבוצה</label>
+          <input type="text" id="editGroupName" />
+        </div>
+        <div class="modal-form-group">
+          <label>תיאור</label>
+          <textarea id="editGroupDesc" rows="3"></textarea>
+        </div>
+        <div class="modal-form-group">
+          <label>תחומי עניין (מופרדים בפסיק)</label>
+          <input type="text" id="editGroupInterests" />
+        </div>
+        <div class="modal-actions">
+<button class="btn-modal-save" onclick="saveGroupEdit()">שמור</button>
+          <button class="btn-modal-cancel" onclick="closeEditGroupModal()">ביטול</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Members Modal -->
+    <div class="modal-overlay" id="membersModal" style="display:none">
+      <div class="modal-box">
+        <h3>👥 חברי הקבוצה</h3>
+        <div id="membersList"></div>
+        <button class="btn-modal-cancel" onclick="closeMembersModal()" style="margin-top:15px;width:100%">סגור</button>
+      </div>
+    </div>
+  `);
+
+  loadGroupHistory(groupId);
+  setTimeout(() => loadMyGroups(), 500);
+}
+ 
+
+    // ─── Load Friend History ───────────────────────────────────
+    function loadHistory(userId) {
+      $.ajax({
+        url: `/messages/${userId}`,
+        method: 'GET',
+        success: function(messages) {
+          $('#messagesArea').empty();
+          messages.forEach(msg => {
+            const isSent = msg.sender.username !== currentUser;
+            const time = new Date(msg.createdAt).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+            appendMessage(msg.content, isSent ? 'sent' : 'received', time);
+          });
+          scrollToBottom();
+        }
+      });
+    }
+
+    // ─── Load Group History ────────────────────────────────────
+    function loadGroupHistory(groupId) {
+      $.ajax({
+        url: `/messages/group/${groupId}`,
+        method: 'GET',
+        success: function(messages) {
+          $('#messagesArea').empty();
+          messages.forEach(msg => {
+            const isSent = msg.sender.username !== currentUser;
+            const time = new Date(msg.createdAt).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+            appendMessage(msg.content, isSent ? 'sent' : 'received', time, msg.sender.username);
+          });
+          scrollToBottom();
+        }
+      });
+    }
+
+    // ─── Send Message (routes based on mode) ────────────────────
+    function sendMessage() {
+      const message = $('#messageInput').val().trim();
+      if (!message) return;
+
+      if (chatMode === 'friend') {
+        if (!currentChatId) return;
+
+        socket.emit('send_message', {
+          sender: currentUser,
+          receiver: currentChatUsername,
+          message
+        });
+
+        $.ajax({
+          url: '/messages',
+          method: 'POST',
+          contentType: 'application/json',
+          data: JSON.stringify({ receiverId: currentChatId, content: message })
+        });
+
+      } else {
+        if (!currentGroupId) return;
+
+        socket.emit('send_group_message', {
+          groupId: currentGroupId,
+          sender: currentUser,
+          message
+        });
+
+        $.ajax({
+          url: '/messages/group',
+          method: 'POST',
+          contentType: 'application/json',
+          data: JSON.stringify({ groupId: currentGroupId, content: message })
+        });
+      }
+
+      $('#messageInput').val('');
+    }
+
+    // ─── Receive Friend Message ──────────────────────────────────
+    socket.on('receive_message', (data) => {
+      if (chatMode === 'friend' && (data.sender === currentChatUsername || data.sender === currentUser)) {
+        const type = data.sender === currentUser ? 'received' : 'sent';
+        appendMessage(data.message, type, data.time);
+        scrollToBottom();
+      }
+    });
+
+    // ─── Receive Group Message ────────────────────────────────────
+    socket.on('receive_group_message', (data) => {
+      if (chatMode === 'group' && data.groupId === currentGroupId) {
+        const type = data.sender === currentUser ? 'received' : 'sent';
+        appendMessage(data.message, type, data.time, data.sender);
+        scrollToBottom();
+      }
+    });
+
+    // ─── Online Users ────────────────────────────────────────────
+    socket.on('online_users', (users) => {
+      $('#onlineUsers').empty();
+      const others = users.filter(u => u !== currentUser);
+      if (others.length === 0) {
+        $('#onlineUsers').html('<div style="color:#aaa;font-size:13px">אין משתמשים מחוברים</div>');
+        return;
+      }
+      others.forEach(user => {
+        $('#onlineUsers').append(`
+          <div class="online-user" onclick="openChatByName('${user}')">
+            <div class="online-dot"></div>
+            <div class="online-user-name">${user}</div>
+          </div>
+        `);
+      });
+    });
+
+    function openChatByName(username) {
+      switchTab('friends');
+      const friendItem = $('.friend-item').filter(function() {
+        return $(this).find('.friend-name').text() === username;
+      });
+      if (friendItem.length) {
+        const userId = friendItem.attr('onclick').match(/'([^']+)'/)[1];
+        openFriendChat(userId, username, friendItem[0]);
+      }
+    }
+
+    // ─── Append Message (with optional author for group chats) ────
+    function appendMessage(text, type, time, author) {
+      const authorHtml = author ? `<div class="message-author">${author}</div>` : '';
+      $('#messagesArea').append(`
+        <div class="message ${type}">
+          ${authorHtml}
+          <div class="message-bubble">${text}</div>
+          <div class="message-time">${time}</div>
+        </div>
+      `);
+    }
+
+    function scrollToBottom() {
+      const area = document.getElementById('messagesArea');
+      if (area) area.scrollTop = area.scrollHeight;
+    }
+    // ─── Toggle 3-dots menu ───────────────────────────────────────
+function toggleGroupMenu(groupId) {
+  const menu = $(`#groupMenu-${groupId}`);
+  menu.toggle();
+  // Close when clicking outside
+  $(document).one('click', function(e) {
+    if (!$(e.target).hasClass('btn-three-dots')) {
+      menu.hide();
+    }
+  });
+}
+
+// ─── Leave Group ──────────────────────────────────────────────
+function leaveGroupChat(groupId) {
+  if (!confirm('אתה בטוח שאתה רוצה לעזוב את הקבוצה?')) return;
+
+  $.ajax({
+    url: `/api/groups/${groupId}/leave`,
+    method: 'POST',
+    success: function(data) {
+      alert(data.message);
+      // Go back to no-chat state and reload groups
+      $('#chatArea').html(`
+        <div class="no-chat">
+          <h2>👋 שלום!</h2>
+          <p>בחר חבר או קבוצה מהרשימה כדי להתחיל לשוחח</p>
+        </div>
+      `);
+      loadMyGroups();
+    },
+    error: function(err) {
+      alert(err.responseJSON ? err.responseJSON.message : 'שגיאה');
+    }
+  });
+}
+
+// ─── Delete Group ─────────────────────────────────────────────
+function deleteGroup(groupId) {
+  if (!confirm('האם אתה בטוח שרוצה למחוק את הקבוצה לצמיתות?')) return;
+
+  $.ajax({
+    url: `/api/groups/${groupId}`,
+    method: 'DELETE',
+    success: function(data) {
+      alert(data.message);
+      $('#chatArea').html(`
+        <div class="no-chat">
+          <h2>👋 שלום!</h2>
+          <p>בחר חבר או קבוצה מהרשימה כדי להתחיל לשוחח</p>
+        </div>
+      `);
+      loadMyGroups();
+    },
+    error: function(err) {
+      alert(err.responseJSON ? err.responseJSON.message : 'שגיאה');
+    }
+  });
+}
+// ─── Load My Groups ───────────────────────────────────────────
+function loadMyGroups() {
+  if (!currentUserId) {
+    setTimeout(loadMyGroups, 300);
+    return;
+  }
+
+  $.ajax({
+    url: '/api/groups',
+    method: 'GET',
+    success: function(groups) {
+      const myGroups = groups.filter(g =>
+        g.members && g.members.some(m => {
+          const id = (m._id || m).toString().trim();
+          return id === currentUserId.toString().trim();
+        })
+      );
+
+      if (myGroups.length === 0) {
+        $('#groupsPanel').html('<div class="empty-list">עדיין לא הצטרפת לקבוצות — גש לעמוד Groups! 🏘️</div>');
+        return;
+      }
+
+      $.ajax({
+        url: '/messages/unread-per-group',
+        method: 'GET',
+        success: function(unreadMap) {
+          renderGroups(myGroups, unreadMap);
+        },
+        error: function() {
+          renderGroups(myGroups, {});
+        }
+      });
+    },
+    error: function() {
+      $('#groupsPanel').html('<div class="empty-list">שגיאה בטעינת קבוצות</div>');
+    }
+  });
+}
+
+// ─── Render Groups ────────────────────────────────────────────
+function renderGroups(groups, unreadMap) {
+  $('#groupsPanel').empty();
+
+  const sortedGroups = [...groups].sort((a, b) => {
+    const unreadA = unreadMap[a._id] || 0;
+    const unreadB = unreadMap[b._id] || 0;
+    const numA = unreadA === '9+' ? 10 : unreadA;
+    const numB = unreadB === '9+' ? 10 : unreadB;
+    return numB - numA;
+  });
+
+  sortedGroups.forEach(group => {
+    const unread = unreadMap[group._id] || 0;
+    const badgeText = unread > 9 ? '9+' : unread;
+    const badge = unread > 0
+      ? `<span style="background:#e74c3c;color:white;border-radius:50%;min-width:20px;height:20px;font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:700;padding:0 4px;">${badgeText}</span>`
+      : '';
+
+    const groupDataStr = encodeURIComponent(JSON.stringify({
+      _id: group._id,
+      name: group.name,
+      description: group.description || '',
+      interests: group.interests || [],
+      members: group.members || [],
+      admin: group.admin
+    }));
+
+    $('#groupsPanel').append(`
+      <div class="group-item" id="group-item-${group._id}" onclick="openGroupChatFromData('${groupDataStr}', this)">
+        <div class="group-avatar">${group.name.charAt(0).toUpperCase()}</div>
+        <div class="group-info-chat">
+          <div class="group-name-chat">${group.name}</div>
+          <div class="group-last-msg">${group.members.length} חברים</div>
+        </div>
+        ${badge}
+      </div>
+    `);
+  });
+}
+
+// ─── Open Group Chat from encoded data ────────────────────────
+function openGroupChatFromData(groupDataStr, el) {
+  const group = JSON.parse(decodeURIComponent(groupDataStr));
+  openGroupChat(group._id, group.name, group, el);
+}
+// ─── Edit Group Modal ─────────────────────────────────────────
+function openEditGroupModal(groupId, name, description, interests) {
+  $(`#groupMenu-${groupId}`).hide();
+  $('#editGroupName').val(name);
+  $('#editGroupDesc').val(description);
+  $('#editGroupInterests').val(Array.isArray(interests) ? interests.join(', ') : '');
+  $('#editGroupModal').show();
+}
+
+function closeEditGroupModal() {
+  $('#editGroupModal').hide();
+}
+
+function saveGroupEdit() {
+  const id = currentGroupData._id;
+  
+  if (!id) { alert('שגיאה: לא נמצא ID של הקבוצה'); return; }
+
+  const name         = $('#editGroupName').val().trim();
+  const description  = $('#editGroupDesc').val().trim();
+  const interestsRaw = $('#editGroupInterests').val();
+  const interests    = interestsRaw
+    ? interestsRaw.split(',').map(i => i.trim()).filter(i => i)
+    : [];
+
+  if (!name) { alert('שם קבוצה הוא שדה חובה'); return; }
+
+  console.log('saving group:', id, name);
+
+  $.ajax({
+    url: `/api/groups/${id}`,
+    method: 'PUT',
+    contentType: 'application/json',
+    data: JSON.stringify({ name, description, interests }),
+    success: function() {
+      alert('הקבוצה עודכנה!');
+      closeEditGroupModal();
+      loadMyGroups();
+    },
+    error: function(err) {
+      alert(err.responseJSON ? err.responseJSON.message : 'שגיאה');
+    }
+  });
+}
+
+// ─── Members Modal ────────────────────────────────────────────
+// ─── Edit Group Modal ─────────────────────────────────────────
+function openEditGroupModal(groupId, name, description, interests) {
+  $(`#groupMenu-${groupId}`).hide();
+  $('#editGroupName').val(name);
+  $('#editGroupDesc').val(description || '');
+  $('#editGroupInterests').val(Array.isArray(interests) ? interests.join(', ') : '');
+  $('#editGroupModal').show();
+}
+
+function closeEditGroupModal() {
+  $('#editGroupModal').hide();
+}
+
+ 
+// ─── Members Modal ────────────────────────────────────────────
+let currentMembersGroupId = '';
+
+function openMembersModal(groupId) {
+  $(`#groupMenu-${groupId}`).hide();
+  currentMembersGroupId = groupId;
+  $('#membersList').html('<div style="color:#aaa;text-align:center;padding:20px">טוען...</div>');
+  $('#membersModal').show();
+
+  $.ajax({
+    url: `/api/groups/members/${groupId}`,
+    method: 'GET',
+    success: function(data) {
+      $('#membersList').empty();
+
+      // ─── Current Members ───────────────────────────────────
+      if (data.members && data.members.length > 0) {
+        $('#membersList').append(`<div class="members-section-title">👥 חברים נוכחיים</div>`);
+        data.members.forEach(member => {
+          const initial  = member.username.charAt(0).toUpperCase();
+          const avatarHtml = member.profilePic
+            ? `<img src="${member.profilePic}" class="member-avatar-img" />`
+            : `<div class="member-avatar">${initial}</div>`;
+
+          $('#membersList').append(`
+            <div class="member-item" id="member-${member._id}">
+              <div class="member-item-info">
+                ${avatarHtml}
+                <div class="member-name">${member.username}</div>
+              </div>
+              <button class="btn-remove-member"
+                onclick="removeMemberFromModal('${groupId}', '${member._id}')">
+                🗑️ הסר
+              </button>
+            </div>
+          `);
+        });
+      }
+
+      // ─── Pending Members ───────────────────────────────────
+      if (data.pendingMembers && data.pendingMembers.length > 0) {
+        $('#membersList').append(`<div class="members-section-title" style="color:#FF8C00">⏳ ממתינים לאישור</div>`);
+        data.pendingMembers.forEach(member => {
+          const initial = member.username.charAt(0).toUpperCase();
+          const avatarHtml = member.profilePic
+            ? `<img src="${member.profilePic}" class="member-avatar-img" />`
+            : `<div class="member-avatar">${initial}</div>`;
+
+          $('#membersList').append(`
+            <div class="member-item" id="pending-${member._id}">
+              <div class="member-item-info">
+                ${avatarHtml}
+                <div class="member-name">${member.username}</div>
+              </div>
+              <button class="btn-add-member"
+                onclick="approveMemberFromModal('${groupId}', '${member._id}')">
+                ✅ אשר
+              </button>
+            </div>
+          `);
+        });
+      }
+
+      // ─── Non Members (can be added) ────────────────────────
+      if (data.nonMembers && data.nonMembers.length > 0) {
+        $('#membersList').append(`<div class="members-section-title" style="color:#2e7d32">➕ הוסף משתמשים</div>`);
+        data.nonMembers.forEach(user => {
+          const initial = user.username.charAt(0).toUpperCase();
+          const avatarHtml = user.profilePic
+            ? `<img src="${user.profilePic}" class="member-avatar-img" />`
+            : `<div class="member-avatar">${initial}</div>`;
+
+          $('#membersList').append(`
+            <div class="member-item" id="nonmember-${user._id}">
+              <div class="member-item-info">
+                ${avatarHtml}
+                <div class="member-name">${user.username}</div>
+              </div>
+              <button class="btn-add-member"
+                onclick="addMemberFromModal('${groupId}', '${user._id}', this)">
+                ➕ הוסף
+              </button>
+            </div>
+          `);
+        });
+      }
+    },
+    error: function(err) {
+      $('#membersList').html('<div style="color:#e74c3c;text-align:center;padding:20px">שגיאה בטעינת חברים</div>');
+    }
+  });
+}
+
+function closeMembersModal() {
+  $('#membersModal').hide();
+  loadMyGroups();
+}
+
+function addMemberFromModal(groupId, userId, btn) {
+  $.ajax({
+    url: `/api/groups/${groupId}/add/${userId}`,
+    method: 'POST',
+    success: function() {
+      $(btn).replaceWith(`
+        <button class="btn-remove-member"
+          onclick="removeMemberFromModal('${groupId}', '${userId}')">
+          🗑️ הסר
+        </button>
+      `);
+      $(`#nonmember-${userId}`).attr('id', `member-${userId}`);
+    },
+    error: function(err) {
+      alert(err.responseJSON ? err.responseJSON.message : 'שגיאה');
+    }
+  });
+}
+
+function removeMemberFromModal(groupId, userId) {
+  if (!confirm('האם אתה בטוח שרוצה להסיר את החבר?')) return;
+  $.ajax({
+    url: `/api/groups/${groupId}/remove/${userId}`,
+    method: 'DELETE',
+    success: function() {
+      $(`#member-${userId}`).fadeOut(300, function() { $(this).remove(); });
+    },
+    error: function(err) {
+      alert(err.responseJSON ? err.responseJSON.message : 'שגיאה');
+    }
+  });
+}
+
+function approveMemberFromModal(groupId, userId) {
+  $.ajax({
+    url: `/api/groups/${groupId}/approve/${userId}`,
+    method: 'POST',
+    success: function() {
+      $(`#pending-${userId}`).find('button').replaceWith(`
+        <button class="btn-remove-member"
+          onclick="removeMemberFromModal('${groupId}', '${userId}')">
+          🗑️ הסר
+        </button>
+      `);
+      $(`#pending-${userId}`).attr('id', `member-${userId}`);
+    },
+    error: function(err) {
+      alert(err.responseJSON ? err.responseJSON.message : 'שגיאה');
+    }
+  });
+}
+
+function closeMembersModal() {
+  $('#membersModal').hide();
+}
+
+function removeMember(groupId, userId) {
+  if (!confirm('האם אתה בטוח שרוצה להסיר את החבר מהקבוצה?')) return;
+
+  $.ajax({
+    url: `/api/groups/${groupId}/remove/${userId}`,
+    method: 'DELETE',
+    success: function() {
+      alert('החבר הוסר!');
+      closeMembersModal();
+      loadMyGroups();
+    },
+    error: function(err) {
+      alert(err.responseJSON ? err.responseJSON.message : 'שגיאה');
+    }
+  });
+}
+// Store current group data for edit modal
+ 
+function openEditGroupModalById(groupId) {
+  $(`#groupMenu-${groupId}`).hide();
+
+  // Fetch fresh group data from server
+  $.ajax({
+    url: `/api/groups/${groupId}`,
+    method: 'GET',
+    success: function(group) {
+      $('#editGroupName').val(group.name || '');
+      $('#editGroupDesc').val(group.description || '');
+      $('#editGroupInterests').val(group.interests ? group.interests.join(', ') : '');
+      currentGroupData._id = groupId;
+      $('#editGroupModal').show();
+    },
+    error: function() {
+      alert('שגיאה בטעינת פרטי הקבוצה');
+    }
+  });
+}
+  </script>
+
+</body>
+</html>

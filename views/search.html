@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+  <meta charset="UTF-8">
+  <title>Search</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+    }
+
+    .main {
+      max-width: 700px;
+      margin: 30px auto;
+      padding: 0 15px 80px;
+    }
+
+    h2 { color: #333; font-size: 24px; margin-bottom: 20px; }
+
+    .search-card {
+      background: white;
+      border-radius: 15px;
+      padding: 25px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      margin-bottom: 25px;
+    }
+
+    .search-card h3 {
+      color: #ee5a24;
+      font-size: 16px;
+      margin-bottom: 15px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #ffe0d6;
+    }
+
+    .search-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #666;
+      margin-bottom: 5px;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      transition: border 0.2s;
+      background: white;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #ee5a24;
+    }
+
+    .btn-search {
+      background: #ee5a24;
+      color: white;
+      border: none;
+      padding: 10px 25px;
+      border-radius: 10px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.2s;
+      width: 100%;
+    }
+
+    .btn-search:hover { background: #d44a14; }
+
+    .results-section { margin-top: 20px; }
+
+    .results-title {
+      font-size: 14px;
+      color: #888;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    /* ─── Post Result ─── */
+    .post-result {
+      background: white;
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 5px rgba(0,0,0,0.06);
+    }
+
+    .post-result-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .post-result-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #ee5a24;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .post-result-avatar img {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .post-result-author { font-weight: 700; color: #333; font-size: 14px; }
+    .post-result-date { color: #aaa; font-size: 12px; }
+    .post-result-content { color: #444; font-size: 14px; line-height: 1.5; }
+
+    .post-tags { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+    .post-tag {
+      background: #ffe0d6;
+      color: #ee5a24;
+      padding: 2px 10px;
+      border-radius: 15px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    /* ─── User Result ─── */
+    .user-result {
+      background: white;
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 5px rgba(0,0,0,0.06);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-result-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: #ee5a24;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 20px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .user-result-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    .user-result-info { flex: 1; }
+    .user-result-name { font-weight: 700; color: #333; font-size: 15px; }
+    .user-result-bio { color: #888; font-size: 13px; margin: 3px 0; }
+    .user-result-age { color: #aaa; font-size: 12px; }
+
+    .user-interests { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 5px; }
+    .interest-tag {
+      background: #ffe0d6;
+      color: #ee5a24;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    /* ─── Group Result ─── */
+    .group-result {
+      background: white;
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 5px rgba(0,0,0,0.06);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .group-result-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      background: #2D3250;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .group-result-info { flex: 1; }
+    .group-result-name { font-weight: 700; color: #333; font-size: 15px; }
+    .group-result-desc { color: #888; font-size: 13px; margin: 3px 0; }
+
+    .group-result-meta {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-top: 5px;
+      font-size: 12px;
+      color: #aaa;
+      flex-wrap: wrap;
+    }
+
+    .group-type-badge {
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .badge-public { background: #e8f5e9; color: #2e7d32; }
+
+    .btn-join-result {
+      background: #ee5a24;
+      color: white;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+
+    .btn-join-result:hover { background: #d44a14; }
+
+    .btn-joined-result {
+      background: #eee;
+      color: #888;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      cursor: default;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-leave-result {
+      background: #ffe0e0;
+      color: #e74c3c;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+
+    .btn-leave-result:hover { background: #ffc0c0; }
+
+    .no-results {
+      text-align: center;
+      color: #aaa;
+      padding: 30px;
+      font-size: 14px;
+    }
+
+    .loading {
+      text-align: center;
+      color: #aaa;
+      padding: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="navbar"></div>
+
+  <div class="main" dir="rtl">
+    <h2>🔍 חיפוש</h2>
+
+    <!-- Search 1: Posts -->
+    <div class="search-card">
+      <h3>📝 חיפוש פוסטים</h3>
+      <div class="search-grid">
+        <div class="form-group">
+          <label>מילת מפתח</label>
+          <input type="text" id="postKeyword" placeholder="לדוגמה: ספורט" />
+        </div>
+        <div class="form-group">
+          <label>שם משתמש</label>
+          <input type="text" id="postAuthor" placeholder="לדוגמה: david_cohen" />
+        </div>
+        <div class="form-group">
+          <label>תגית</label>
+          <input type="text" id="postTag" placeholder="לדוגמה: ריצה" />
+        </div>
+        <div class="form-group">
+          <label>מתאריך</label>
+          <input type="date" id="postStartDate" />
+        </div>
+        <div class="form-group">
+          <label>עד תאריך</label>
+          <input type="date" id="postEndDate" />
+        </div>
+      </div>
+      <button class="btn-search" onclick="searchPosts()">חפש פוסטים</button>
+      <div class="results-section" id="postResults"></div>
+    </div>
+
+    <!-- Search 2: Users -->
+    <div class="search-card">
+      <h3>👤 חיפוש משתמשים</h3>
+      <div class="search-grid">
+        <div class="form-group">
+          <label>שם משתמש</label>
+          <input type="text" id="userUsername" placeholder="לדוגמה: noa" />
+        </div>
+        <div class="form-group">
+          <label>תחום עניין</label>
+          <input type="text" id="userInterest" placeholder="לדוגמה: ספורט" />
+        </div>
+        <div class="form-group">
+          <label>גיל מינימלי</label>
+          <input type="number" id="userMinAge" placeholder="18" />
+        </div>
+        <div class="form-group">
+          <label>גיל מקסימלי</label>
+          <input type="number" id="userMaxAge" placeholder="40" />
+        </div>
+      </div>
+      <button class="btn-search" onclick="searchUsers()">חפש משתמשים</button>
+      <div class="results-section" id="userResults"></div>
+    </div>
+
+    <!-- Search 3: Groups -->
+    <div class="search-card">
+      <h3>🏘️ חיפוש קבוצות</h3>
+      <div class="search-grid">
+        <div class="form-group">
+          <label>שם קבוצה</label>
+          <input type="text" id="groupName" placeholder="לדוגמה: ספורט" />
+        </div>
+        <div class="form-group">
+          <label>תחום עניין</label>
+          <input type="text" id="groupInterest" placeholder="לדוגמה: ריצה" />
+        </div>
+      </div>
+      <button class="btn-search" onclick="searchGroups()">חפש קבוצות</button>
+      <div class="results-section" id="groupResults"></div>
+    </div>
+
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="/js/navbar.js"></script>
+  <script>
+    loadNavbar('search');
+
+    let currentUserId = '';
+
+    $.ajax({
+      url: '/users/profile',
+      method: 'GET',
+      success: function(user) {
+        currentUserId = user._id;
+      },
+      error: function() {
+        window.location.href = '/signin';
+      }
+    });
+
+    // ─── Search Posts ─────────────────────────────────────────
+    function searchPosts() {
+      const keyword   = $('#postKeyword').val().trim();
+      const author    = $('#postAuthor').val().trim();
+      const tag       = $('#postTag').val().trim();
+      const startDate = $('#postStartDate').val();
+      const endDate   = $('#postEndDate').val();
+
+      if (!keyword && !author && !tag && !startDate && !endDate) {
+        alert('נא למלא לפחות שדה אחד לחיפוש');
+        return;
+      }
+
+      $('#postResults').html('<div class="loading">מחפש...</div>');
+
+      const params = new URLSearchParams();
+      if (keyword)   params.append('keyword', keyword);
+      if (author)    params.append('author', author);
+      if (tag)       params.append('tag', tag);
+      if (startDate) params.append('startDate', startDate);
+      if (endDate)   params.append('endDate', endDate);
+
+      $.ajax({
+        url: `/posts/search?${params.toString()}`,
+        method: 'GET',
+        success: function(posts) {
+          $('#postResults').empty();
+          if (posts.length === 0) {
+            $('#postResults').html('<div class="no-results">לא נמצאו פוסטים תואמים</div>');
+            return;
+          }
+          $('#postResults').html(`<div class="results-title">נמצאו ${posts.length} תוצאות</div>`);
+          posts.forEach(post => {
+            const time = new Date(post.createdAt).toLocaleDateString('he-IL');
+            const initial = post.author.username.charAt(0).toUpperCase();
+            const avatarHtml = post.author.profilePic
+              ? `<img src="${post.author.profilePic}" />`
+              : initial;
+            const tagsHtml = post.tags && post.tags.length > 0
+              ? `<div class="post-tags">${post.tags.map(t => `<span class="post-tag">#${t}</span>`).join('')}</div>`
+              : '';
+            $('#postResults').append(`
+              <div class="post-result">
+                <div class="post-result-header">
+                  <div class="post-result-avatar">${avatarHtml}</div>
+                  <div>
+                    <div class="post-result-author">${post.author.username}</div>
+                    <div class="post-result-date">${time}</div>
+                  </div>
+                </div>
+                <div class="post-result-content">${post.content}</div>
+                ${tagsHtml}
+              </div>
+            `);
+          });
+        },
+        error: function() {
+          $('#postResults').html('<div class="no-results">שגיאה בחיפוש</div>');
+        }
+      });
+    }
+
+    // ─── Search Users ─────────────────────────────────────────
+    function searchUsers() {
+      const username = $('#userUsername').val().trim();
+      const interest = $('#userInterest').val().trim();
+      const minAge   = $('#userMinAge').val();
+      const maxAge   = $('#userMaxAge').val();
+
+      if (!username && !interest && !minAge && !maxAge) {
+        alert('נא למלא לפחות שדה אחד לחיפוש');
+        return;
+      }
+
+      $('#userResults').html('<div class="loading">מחפש...</div>');
+
+      const params = new URLSearchParams();
+      if (username) params.append('username', username);
+      if (interest) params.append('interest', interest);
+      if (minAge)   params.append('minAge', minAge);
+      if (maxAge)   params.append('maxAge', maxAge);
+
+      $.ajax({
+        url: `/users/search?${params.toString()}`,
+        method: 'GET',
+        success: function(users) {
+          $('#userResults').empty();
+          if (users.length === 0) {
+            $('#userResults').html('<div class="no-results">לא נמצאו משתמשים תואמים</div>');
+            return;
+          }
+          $('#userResults').html(`<div class="results-title">נמצאו ${users.length} תוצאות</div>`);
+          users.forEach(user => {
+            const initial = user.username.charAt(0).toUpperCase();
+            const avatarHtml = user.profilePic
+              ? `<img src="${user.profilePic}" />`
+              : initial;
+            const interestsHtml = user.interests && user.interests.length > 0
+              ? `<div class="user-interests">${user.interests.map(i => `<span class="interest-tag">${i}</span>`).join('')}</div>`
+              : '';
+            $('#userResults').append(`
+              <div class="user-result">
+                <div class="user-result-avatar">${avatarHtml}</div>
+                <div class="user-result-info">
+                  <div class="user-result-name">${user.username}</div>
+                  <div class="user-result-bio">${user.bio || ''}</div>
+                  <div class="user-result-age">${user.age ? `גיל ${user.age}` : ''}</div>
+                  ${interestsHtml}
+                </div>
+              </div>
+            `);
+          });
+        },
+        error: function() {
+          $('#userResults').html('<div class="no-results">שגיאה בחיפוש</div>');
+        }
+      });
+    }
+
+    // ─── Search Groups ────────────────────────────────────────
+    function searchGroups() {
+      const name     = $('#groupName').val().trim();
+      const interest = $('#groupInterest').val().trim();
+
+      if (!name && !interest) {
+        alert('נא למלא לפחות שדה אחד לחיפוש');
+        return;
+      }
+
+      $('#groupResults').html('<div class="loading">מחפש...</div>');
+
+      const params = new URLSearchParams();
+      if (name)     params.append('name', name);
+      if (interest) params.append('interest', interest);
+
+      $.ajax({
+        url: `/api/groups/search?${params.toString()}`,
+        method: 'GET',
+        success: function(groups) {
+          $('#groupResults').empty();
+          if (groups.length === 0) {
+            $('#groupResults').html('<div class="no-results">לא נמצאו קבוצות תואמות</div>');
+            return;
+          }
+          $('#groupResults').html(`<div class="results-title">נמצאו ${groups.length} תוצאות</div>`);
+          groups.forEach(group => {
+            const initial = group.name.charAt(0).toUpperCase();
+            const isMember = group.members && group.members.some(m => {
+              const id = m._id ? m._id.toString() : m.toString();
+              return id === currentUserId;
+            });
+            const tagsHtml = group.interests && group.interests.length > 0
+              ? `<div class="user-interests">${group.interests.map(i => `<span class="interest-tag">${i}</span>`).join('')}</div>`
+              : '';
+            const joinBtn = isMember
+              ? `<button class="btn-leave-result" onclick="leaveGroupFromSearch('${group._id}', this)">עזוב</button>`
+              : `<button class="btn-join-result" onclick="joinGroupFromSearch('${group._id}', this)">הצטרף</button>`;
+
+            $('#groupResults').append(`
+              <div class="group-result">
+                <div class="group-result-avatar">${initial}</div>
+                <div class="group-result-info">
+                  <div class="group-result-name">${group.name}</div>
+                  <div class="group-result-desc">${group.description || 'אין תיאור'}</div>
+                  <div class="group-result-meta">
+                    <span class="group-type-badge badge-public">🌍 פתוחה</span>
+                    👥 ${group.members ? group.members.length : 0} חברים
+                    • 👤 ${group.admin ? group.admin.username : ''}
+                  </div>
+                  ${tagsHtml}
+                </div>
+                ${joinBtn}
+              </div>
+            `);
+          });
+        },
+        error: function() {
+          $('#groupResults').html('<div class="no-results">שגיאה בחיפוש</div>');
+        }
+      });
+    }
+
+    // ─── Join Group ───────────────────────────────────────────
+    function joinGroupFromSearch(groupId, btn) {
+      $.ajax({
+        url: `/api/groups/${groupId}/join`,
+        method: 'POST',
+        success: function(data) {
+          alert(data.message);
+          $(btn).replaceWith('<button class="btn-joined-result">✓ חבר</button>');
+        },
+        error: function(err) {
+          alert(err.responseJSON ? err.responseJSON.message : 'שגיאה');
+        }
+      });
+    }
+
+    // ─── Leave Group ──────────────────────────────────────────
+    function leaveGroupFromSearch(groupId, btn) {
+      if (!confirm('אתה בטוח שאתה רוצה לעזוב את הקבוצה?')) return;
+      $.ajax({
+        url: `/api/groups/${groupId}/leave`,
+        method: 'POST',
+        success: function(data) {
+          alert(data.message);
+          $(btn).replaceWith(`
+            <button class="btn-join-result" onclick="joinGroupFromSearch('${groupId}', this)">הצטרף</button>
+          `);
+        },
+        error: function(err) {
+          alert(err.responseJSON ? err.responseJSON.message : 'שגיאה');
+        }
+      });
+    }
+
+    // ─── Enter key triggers search ────────────────────────────
+    $(document).keydown(function(e) {
+      if (e.key === 'Enter') {
+        if ($('#postKeyword, #postAuthor, #postTag').is(':focus')) searchPosts();
+        if ($('#userUsername, #userInterest, #userMinAge, #userMaxAge').is(':focus')) searchUsers();
+        if ($('#groupName, #groupInterest').is(':focus')) searchGroups();
+      }
+    });
+  </script>
+
+</body>
+</html>

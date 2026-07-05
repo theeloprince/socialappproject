@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>Video Player</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #000;
+    }
+
+    .video-wrapper {
+      position: relative;
+      width: 100%;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .video-wrapper video {
+      width: 100%;
+      display: block;
+    }
+
+    .canvas-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      pointer-events: none;
+    }
+
+    .controls {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(transparent, rgba(0,0,0,0.8));
+      padding: 20px 15px 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .video-wrapper:hover .controls { opacity: 1; }
+
+    .btn-play {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 22px;
+      cursor: pointer;
+      padding: 0;
+      line-height: 1;
+    }
+
+    .progress-bar {
+      flex: 1;
+      height: 4px;
+      background: rgba(255,255,255,0.3);
+      border-radius: 2px;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #ee5a24;
+      border-radius: 2px;
+      transition: width 0.1s linear;
+    }
+
+    .volume-slider {
+      width: 70px;
+      accent-color: #ee5a24;
+      cursor: pointer;
+    }
+
+    .time-display {
+      color: white;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .btn-fullscreen {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    function VideoPlayer({ src }) {
+      const videoRef = useRef(null);
+      const canvasRef = useRef(null);
+      const animRef = useRef(null);
+      const [isPlaying, setIsPlaying] = useState(false);
+      const [progress, setProgress] = useState(0);
+      const [volume, setVolume] = useState(1);
+      const [currentTime, setCurrentTime] = useState('0:00');
+      const [duration, setDuration] = useState('0:00');
+
+      // ─── Canvas animation ─────────────────────────────────────
+      useEffect(() => {
+        const canvas = canvasRef.current;
+        const video = videoRef.current;
+        if (!canvas || !video) return;
+
+        const ctx = canvas.getContext('2d');
+        let frame = 0;
+
+        function draw() {
+          canvas.width = video.offsetWidth;
+          canvas.height = video.offsetHeight;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+          if (isPlaying) {
+            // Draw animated particles when playing
+            const particles = 12;
+            for (let i = 0; i < particles; i++) {
+              const x = (canvas.width / particles) * i + 20;
+              const amplitude = 15 + Math.sin(frame * 0.05 + i) * 10;
+              const y = canvas.height - 30 + Math.sin(frame * 0.08 + i * 0.5) * amplitude;
+
+              ctx.beginPath();
+              ctx.arc(x, y, 3, 0, Math.PI * 2);
+              ctx.fillStyle = `rgba(238, 90, 36, ${0.4 + Math.sin(frame * 0.05 + i) * 0.3})`;
+              ctx.fill();
+            }
+            frame++;
+          }
+
+          animRef.current = requestAnimationFrame(draw);
+        }
+
+        draw();
+        return () => cancelAnimationFrame(animRef.current);
+      }, [isPlaying]);
+
+      // ─── Format time ──────────────────────────────────────────
+      function formatTime(secs) {
+        const m = Math.floor(secs / 60);
+        const s = Math.floor(secs % 60);
+        return `${m}:${s.toString().padStart(2, '0')}`;
+      }
+
+      // ─── Video events ─────────────────────────────────────────
+      function onTimeUpdate() {
+        const video = videoRef.current;
+        const pct = (video.currentTime / video.duration) * 100;
+        setProgress(pct || 0);
+        setCurrentTime(formatTime(video.currentTime));
+      }
+
+      function onLoadedMetadata() {
+        setDuration(formatTime(videoRef.current.duration));
+      }
+
+      function onEnded() { setIsPlaying(false); }
+
+      // ─── Controls ─────────────────────────────────────────────
+      function togglePlay() {
+        const video = videoRef.current;
+        if (video.paused) {
+          video.play();
+          setIsPlaying(true);
+        } else {
+          video.pause();
+          setIsPlaying(false);
+        }
+      }
+
+      function onProgressClick(e) {
+        const bar = e.currentTarget;
+        const rect = bar.getBoundingClientRect();
+        const pct = (e.clientX - rect.left) / rect.width;
+        videoRef.current.currentTime = pct * videoRef.current.duration;
+      }
+
+      function onVolumeChange(e) {
+        const val = parseFloat(e.target.value);
+        setVolume(val);
+        videoRef.current.volume = val;
+      }
+
+      function toggleFullscreen() {
+        const wrapper = videoRef.current.parentElement;
+        if (document.fullscreenElement) {
+          document.exitFullscreen();
+        } else {
+          wrapper.requestFullscreen();
+        }
+      }
+
+      return (
+        <div className="video-wrapper" onClick={togglePlay}>
+          <video
+            ref={videoRef}
+            src={src}
+            onTimeUpdate={onTimeUpdate}
+            onLoadedMetadata={onLoadedMetadata}
+            onEnded={onEnded}
+            style={{ cursor: 'pointer' }}
+          />
+          <canvas ref={canvasRef} className="canvas-overlay" />
+          <div className="controls" onClick={e => e.stopPropagation()}>
+            <button className="btn-play" onClick={togglePlay}>
+              {isPlaying ? '⏸' : '▶️'}
+            </button>
+            <div className="progress-bar" onClick={onProgressClick}>
+              <div className="progress-fill" style={{ width: `${progress}%` }} />
+            </div>
+            <span className="time-display">{currentTime} / {duration}</span>
+            <input
+              className="volume-slider"
+              type="range"
+              min="0"
+              max="1"
+              step="0.05"
+              value={volume}
+              onChange={onVolumeChange}
+              onClick={e => e.stopPropagation()}
+            />
+            <button className="btn-fullscreen" onClick={toggleFullscreen}>⛶</button>
+          </div>
+        </div>
+      );
+    }
+
+    // ─── Mount ────────────────────────────────────────────────
+    const params = new URLSearchParams(window.location.search);
+    const src = params.get('src') || '';
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<VideoPlayer src={src} />);
+  </script>
+</body>
+</html>

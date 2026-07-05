@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>Feed</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+    }
+
+    .navbar {
+      width: 100%;
+      background: white;
+      padding: 15px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .navbar h1 { color: #ee5a24; font-size: 24px; }
+
+    .nav-links a {
+      margin-left: 20px;
+      text-decoration: none;
+      color: #555;
+      font-weight: 500;
+      transition: color 0.3s;
+      position: relative;
+    }
+
+    .nav-links a:hover { color: #ee5a24; }
+    .nav-links a.active { color: #ee5a24; font-weight: 700; }
+
+    .badge {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: #e74c3c;
+      color: white;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+
+    .main {
+      max-width: 600px;
+      margin: 30px auto;
+      padding: 0 15px;
+    }
+
+    .create-post {
+      background: white;
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      margin-bottom: 25px;
+    }
+
+    .create-post textarea {
+      width: 100%;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 15px;
+      resize: none;
+      font-family: inherit;
+      margin-bottom: 10px;
+      transition: border 0.3s;
+    }
+
+    .create-post textarea:focus { outline: none; border-color: #ee5a24; }
+
+    .create-post-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .media-input {
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 13px;
+      width: 60%;
+    }
+
+    .btn-post {
+      background: #ee5a24;
+      color: white;
+      border: none;
+      padding: 10px 25px;
+      border-radius: 10px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .btn-post:hover { background: #d44a14; }
+
+    .divider {
+      text-align: center;
+      color: #aaa;
+      font-size: 13px;
+      margin: 20px 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #ddd;
+    }
+
+    .post-card {
+      background: white;
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      margin-bottom: 20px;
+      transition: transform 0.2s;
+    }
+
+    .post-card:hover { transform: translateY(-2px); }
+
+    .post-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .post-avatar {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      background: #ee5a24;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+      margin-left: 12px;
+    }
+
+    .post-author { font-weight: 700; color: #333; font-size: 15px; }
+    .post-time { color: #aaa; font-size: 12px; }
+    .post-content { color: #444; font-size: 15px; line-height: 1.6; margin-bottom: 15px; }
+
+    .post-media {
+      width: 100%;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      max-height: 400px;
+      object-fit: cover;
+    }
+
+    .post-actions {
+      display: flex;
+      gap: 20px;
+      border-top: 1px solid #f0f0f0;
+      padding-top: 12px;
+    }
+
+    .action-btn {
+      background: none;
+      border: none;
+      color: #888;
+      font-size: 14px;
+      cursor: pointer;
+      padding: 5px 10px;
+      border-radius: 8px;
+      transition: background 0.2s, color 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .action-btn:hover { background: #f0f0f0; color: #ee5a24; }
+    .action-btn.liked { color: #ee5a24; }
+
+    .comments-section {
+      margin-top: 15px;
+      display: none;
+    }
+
+    .comment {
+      background: #f8f8f8;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .comment strong { color: #ee5a24; }
+
+    .comment-input {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .comment-input input {
+      flex: 1;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+
+    .comment-input button {
+      background: #ee5a24;
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .loading {
+      text-align: center;
+      color: #aaa;
+      padding: 30px;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="navbar"></div>
+
+  <div class="main">
+    <div class="create-post">
+      <textarea id="postContent" rows="3" placeholder="מה חדש? שתף עם החברים שלך..."></textarea>
+      <div class="create-post-actions">
+        <input class="media-input" type="text" id="mediaUrl" placeholder="קישור לתמונה/וידאו (אופציונלי)" />
+        <button class="btn-post" onclick="createPost()">פרסם</button>
+      </div>
+    </div>
+
+    <div id="friendPosts">
+      <div class="loading">טוען פוסטים...</div>
+    </div>
+
+    <div id="suggestedSection" style="display:none">
+      <div class="divider">פוסטים מוצעים עבורך</div>
+      <div id="suggestedPosts"></div>
+    </div>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="/js/navbar.js"></script>
+  <script>
+    loadNavbar('feed');
+
+    function loadFeed() {
+      $.ajax({
+        url: '/posts/feed',
+        method: 'GET',
+        success: function(data) {
+          $('#friendPosts').empty();
+          if (data.friendPosts.length === 0) {
+            $('#friendPosts').html('<div class="loading">עדיין אין פוסטים מחברים — מצא חברים ב-Discover! 🔥</div>');
+          } else {
+            data.friendPosts.forEach(post => $('#friendPosts').append(createPostCard(post)));
+          }
+          if (data.suggestedPosts.length > 0) {
+            $('#suggestedSection').show();
+            data.suggestedPosts.forEach(post => $('#suggestedPosts').append(createPostCard(post)));
+          }
+        },
+        error: function() {
+          $('#friendPosts').html('<div class="loading">שגיאה בטעינת הפיד</div>');
+        }
+      });
+    }
+
+    function createPostCard(post) {
+      const initial = post.author.username.charAt(0).toUpperCase();
+      const time = new Date(post.createdAt).toLocaleDateString('he-IL');
+      const likesCount = post.likes ? post.likes.length : 0;
+      const commentsCount = post.comments ? post.comments.length : 0;
+
+      let mediaHtml = '';
+      if (post.mediaUrl && post.mediaType === 'image') {
+        mediaHtml = `<img class="post-media" src="${post.mediaUrl}" alt="media" />`;
+      } // inside createPostCard where mediaType === 'video':
+  else if (post.mediaUrl && post.mediaType === 'video') {
+  mediaHtml = `<iframe 
+    src="/react/video-player?src=${encodeURIComponent(post.mediaUrl)}"
+    style="width:100%;height:300px;border:none;border-radius:10px;"
+    allowfullscreen
+  ></iframe>`;
+}
+
+      return `
+        <div class="post-card" id="post-${post._id}">
+          <div class="post-header">
+            <div class="post-avatar">${initial}</div>
+            <div>
+              <div class="post-author">${post.author.username}</div>
+              <div class="post-time">${time}</div>
+            </div>
+          </div>
+          <div class="post-content">${post.content}</div>
+          ${mediaHtml}
+          <div class="post-actions">
+            <button class="action-btn" onclick="likePost('${post._id}', this)">
+              ❤️ <span class="like-count">${likesCount}</span>
+            </button>
+            <button class="action-btn" onclick="toggleComments('${post._id}')">
+              💬 ${commentsCount} תגובות
+            </button>
+          </div>
+          <div class="comments-section" id="comments-${post._id}">
+            <div class="comments-list" id="comments-list-${post._id}">
+              ${post.comments ? post.comments.map(c => `
+                <div class="comment">
+                  <strong>${c.author ? c.author.username || 'משתמש' : 'משתמש'}:</strong> ${c.content}
+                </div>
+              `).join('') : ''}
+            </div>
+            <div class="comment-input">
+              <input type="text" id="comment-input-${post._id}" placeholder="כתוב תגובה..." />
+              <button onclick="addComment('${post._id}')">שלח</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function createPost() {
+      const content = $('#postContent').val();
+      const mediaUrl = $('#mediaUrl').val();
+      if (!content) { alert('נא לכתוב תוכן לפוסט'); return; }
+      const mediaType = mediaUrl
+        ? (mediaUrl.match(/\.(mp4|webm|ogg)$/i) ? 'video' : 'image')
+        : 'none';
+
+      $.ajax({
+        url: '/posts',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({ content, mediaUrl, mediaType }),
+        success: function() {
+          $('#postContent').val('');
+          $('#mediaUrl').val('');
+          loadFeed();
+        },
+        error: function(err) { alert(err.responseJSON.message); }
+      });
+    }
+
+    function likePost(postId, btn) {
+      $.ajax({
+        url: `/posts/${postId}/like`,
+        method: 'POST',
+        success: function(data) {
+          $(btn).find('.like-count').text(data.likes);
+          $(btn).toggleClass('liked');
+        }
+      });
+    }
+
+    function toggleComments(postId) {
+      $(`#comments-${postId}`).toggle();
+    }
+
+    function addComment(postId) {
+      const content = $(`#comment-input-${postId}`).val();
+      if (!content) return;
+      $.ajax({
+        url: `/posts/${postId}/comment`,
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({ content }),
+        success: function() {
+          $(`#comments-list-${postId}`).append(`
+            <div class="comment"><strong>אתה:</strong> ${content}</div>
+          `);
+          $(`#comment-input-${postId}`).val('');
+        }
+      });
+    }
+
+    loadFeed();
+  </script>
+
+</body>
+</html>
